@@ -1,0 +1,196 @@
+﻿@model IEnumerable<URC.Models.Church>
+
+@{
+    ViewData["Title"] = "Church List";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+<style>
+    /* عمومی */
+    body {
+        background-color: #f9fafb;
+    }
+
+    h2 {
+        font-weight: 700;
+        color: #333;
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg, #007bff, #0056b3);
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        transform: scale(1.03);
+        box-shadow: 0 3px 8px rgba(0,0,0,.2);
+    }
+
+    /* جدول دسکتاپ */
+    .desktop-table {
+        display: block;
+    }
+
+    /* کارت‌های موبایل */
+    .mobile-cards {
+        display: none;
+    }
+
+    @@media (max-width: 768px) {
+        .desktop-table {
+            display: none;
+        }
+
+        .mobile-cards {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .mobile-cards .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,.08);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .mobile-cards .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(0,0,0,.15);
+        }
+
+        .mobile-cards .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0056b3;
+        }
+
+        .mobile-cards small {
+            color: #555;
+        }
+
+        .action-btns {
+            margin-top: 0.5rem;
+        }
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="bi bi-building"></i> Church List</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add New Church
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success shadow-sm">@TempData["Success"]</div>
+    }
+
+    <!-- نمایش در دسکتاپ -->
+    <div class="desktop-table">
+        <table class="table table-hover align-middle shadow-sm bg-white rounded-3">
+            <thead class="table-dark">
+                <tr>
+                    <th><i class="bi bi-bank"></i> Name</th>
+                    <th><i class="bi bi-geo-alt"></i> City</th>
+                    <th><i class="bi bi-house"></i> Address</th>
+                    <th style="width:150px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Name</td>
+                        <td>@c.City</td>
+                        <td>@c.Address</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- نمایش در موبایل -->
+    <div class="mobile-cards">
+        @foreach (var c in Model)
+        {
+            <div class="card p-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-bank"></i> @c.Name
+                    </h5>
+                    <p class="card-text mb-1">
+                        <i class="bi bi-geo-alt text-danger"></i> <strong>@c.City</strong>
+                    </p>
+                    <p class="card-text">
+                        <i class="bi bi-house text-secondary"></i> @c.Address
+                    </p>
+                    <div class="action-btns d-flex justify-content-end gap-2">
+                        <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+
+@* @model IEnumerable<URC.Models.Church>
+@{
+    ViewData["Title"] = "Church List";
+}
+
+<div class="container mt-4">
+    <h2>Church List</h2>
+    <a asp-action="Create" class="btn btn-primary mb-3">Add New Church</a>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>City</th>
+                <th>Address</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Name</td>
+                    <td>@c.City</td>
+                    <td>@c.Address</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-warning">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+ *@

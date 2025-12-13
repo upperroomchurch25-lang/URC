@@ -1,0 +1,24 @@
+﻿@model URC.Models.ContactMessage
+@using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "جزئیات پیام" : "Message Details";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-3">@ViewData["Title"]</h3>
+    <dl class="row">
+        <dt class="col-sm-3">@(lang == "fa" ? "نام" : "Name")</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">@(lang == "fa" ? "پیام" : "Message")</dt>
+        <dd class="col-sm-9">@Model.Message</dd>
+
+        <dt class="col-sm-3">@(lang == "fa" ? "تاریخ ارسال" : "Sent Date")</dt>
+        <dd class="col-sm-9">@Model.SentDate.ToString("yyyy-MM-dd HH:mm")</dd>
+    </dl>
+    <a asp-action="Index" class="btn btn-secondary mt-3">@(lang == "fa" ? "بازگشت" : "Back")</a>
+</div>

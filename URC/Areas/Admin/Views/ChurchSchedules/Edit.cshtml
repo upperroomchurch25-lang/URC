@@ -1,0 +1,81 @@
+﻿@model URC.Models.ChurchSchedule
+
+@{
+    ViewData["Title"] = "Review & Confirm Schedule";
+    var roles = ViewBag.Roles as List<URC.Models.ChurchRole>;
+    var users = ViewBag.Users as List<URC.Models.ApplicationUser>;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<div class="container mt-4">
+    <h2>Service Schedule — @Model.ServiceDate.ToString("dddd, dd MMM yyyy")</h2>
+
+    <table class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>Role</th>
+                <th>Assigned Members</th>
+                <th>Change Member</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.Assignments)
+            {
+                <tr data-id="@a.Id">
+                    <td>@a.ChurchRole.NameEn</td>
+                    <td>@a.User.UserName</td>
+                    <td>
+                        <select class="form-select user-select">
+                            <option value="">-- Change User --</option>
+                            @foreach (var u in users)
+                            {
+                                <option value="@u.Id">@u.UserName</option>
+                            }
+                        </select>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="mt-4 text-end">
+        @if (!Model.IsConfirmed)
+        {
+            <button id="confirmBtn" class="btn btn-success">✅ Confirm & Notify</button>
+        }
+        else
+        {
+            <span class="badge bg-success p-2">✅ Already Confirmed</span>
+        }
+        <a href="/Admin/ChurchSchedules" class="btn btn-secondary ms-2">Back</a>
+    </div>
+</div>
+
+<script>
+    $(".user-select").change(function () {
+        const row = $(this).closest("tr");
+        const assignmentId = row.data("id");
+        const userId = $(this).val();
+
+        if (!userId) return;
+
+        $.post("/Admin/ChurchSchedules/UpdateAssignment", { assignmentId, userId }, function (res) {
+            if (res.success) {
+                row.find("td:nth-child(2)").text($(".user-select option:selected").text());
+            } else {
+                alert("Error updating user.");
+            }
+        });
+    });
+
+    $("#confirmBtn").click(function () {
+        if (!confirm("Confirm this schedule and notify members?")) return;
+
+        $.post("/Admin/ChurchSchedules/Confirm", { id: @Model.Id }, function (res) {
+            alert(res.message);
+            if (res.success) location.reload();
+        });
+    });
+</script>

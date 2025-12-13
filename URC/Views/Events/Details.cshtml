@@ -1,0 +1,176 @@
+﻿@model URC.Models.Event
+@using System.Globalization
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = (lang == "fa" ? Model.TitleFa : Model.Title) ?? "Event Details";
+}
+
+<style>
+    .event-hero {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 6px 20px rgba(0,0,0,.15);
+        margin-bottom: 2rem;
+    }
+
+    .event-hero img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        filter: brightness(75%);
+    }
+
+    .event-hero .overlay-text {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        color: white;
+        padding: 2rem;
+        background: linear-gradient(to top, rgba(0,0,0,.6), transparent);
+    }
+
+    .event-hero h1 {
+        font-weight: 700;
+    }
+
+    .event-details {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.1);
+        padding: 2rem;
+    }
+
+    .detail-item {
+        margin-bottom: 1.2rem;
+        font-size: 1.05rem;
+    }
+
+    .detail-item i {
+        color: #2563eb;
+        margin-inline-end: 0.5rem;
+    }
+
+    .back-btn {
+        margin-top: 2rem;
+    }
+
+    @@media (max-width: 768px) {
+        .event-hero img {
+            height: 250px;
+        }
+        .event-details {
+            padding: 1.2rem;
+        }
+    }
+</style>
+
+<div class="container my-5">
+    <!-- Hero Image -->
+    <div class="event-hero">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath" alt="@Model.Title" />
+        }
+        else
+        {
+            <img src="/images/default-event.jpg" alt="Event" />
+        }
+
+        <div class="overlay-text">
+            <h1>@((lang == "fa") ? Model.TitleFa : Model.Title)</h1>
+            <p class="mb-0">
+                📅 @Model.EventDate.ToString("dddd, dd MMM yyyy")
+                @if (!string.IsNullOrEmpty(Model.Location))
+                {
+                    <span> | 📍 @Model.Location</span>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Event Details -->
+    <div class="event-details">
+        <div class="detail-item">
+            <i class="bi bi-info-circle"></i>
+            <strong>@(lang == "fa" ? "درباره رویداد:" : "About this event:")</strong>
+            <p class="mt-2">@Html.Raw((lang == "fa") ? Model.DescriptionFa : Model.Description)</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Location))
+        {
+            <div class="detail-item">
+                <i class="bi bi-geo-alt"></i>
+                <strong>@(lang == "fa" ? "محل برگزاری:" : "Location:")</strong>
+                <p class="mt-2">@Model.Location</p>
+            </div>
+        }
+
+        @if (Model.EventDate != default(DateTime))
+        {
+            <div class="detail-item">
+                <i class="bi bi-calendar-event"></i>
+                <strong>@(lang == "fa" ? "تاریخ و زمان:" : "Date & Time:")</strong>
+                <p class="mt-2">@Model.EventDate.ToString("dddd, dd MMM yyyy")</p>
+            </div>
+        }
+    </div>
+
+    <div class="back-btn">
+        <a asp-controller="Events" asp-action="Index" class="btn btn-outline-primary">
+            ← @(lang == "fa" ? "بازگشت به رویدادها" : "Back to Events")
+        </a>
+    </div>
+</div>
+
+@* @model URC.Models.Event
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Event</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Title)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Title)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.EventDate)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.EventDate)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Location)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Location)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.IsPublic)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.IsPublic)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>
+ *@

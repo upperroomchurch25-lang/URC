@@ -1,0 +1,13 @@
+﻿@page
+@model Microsoft.AspNetCore.Identity.UI.V4.Pages.Account.Internal.AccessDeniedModel
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container text-center mt-5">
+    <div class="alert alert-danger shadow-lg">
+        <h2>🚫 Access Denied</h2>
+        <p>You don’t have permission to access this page.</p>
+        <a class="btn btn-primary mt-3" asp-area="" asp-controller="Home" asp-action="Index">Back to Home</a>
+    </div>
+</div>

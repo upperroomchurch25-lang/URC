@@ -1,0 +1,113 @@
+﻿@model IEnumerable<URC.Models.News>
+@using System.Globalization;
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = (lang == "fa" ? "اخبار کلیسا" : "Church News");
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>@(lang == "fa" ? "عنوان" : "Title")</th>
+                <th>@(lang == "fa" ? "متن" : "Content")</th>
+                <th>@(lang == "fa" ? "تاریخ انتشار" : "Publish Date")</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@(lang == "fa" ? item.TitleFa : item.Title)</td>
+                    <td>
+                        @{
+                            var text = (lang == "fa" ? item.ContentFa : item.Content) ?? "";
+                            var shortText = text.Length > 70 ? text.Substring(0, 70) + "..." : text;
+                        }
+                        @shortText
+                    </td>
+                    <td>@item.PublishDate.ToShortDateString()</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                            @(lang == "fa" ? "مشاهده" : "Details")
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@* 
+@model IEnumerable<URC.Models.News>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+@using System.Globalization;
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<h2>@(lang == "fa" ? "اخبار کلیسا" : "Church News")</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TitleFa)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Content)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ContentFa)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ImagePath)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PublishDate)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TitleFa)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Content)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ContentFa)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ImagePath)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.PublishDate)
+            </td>
+            <td>
+               
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+            
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+ *@

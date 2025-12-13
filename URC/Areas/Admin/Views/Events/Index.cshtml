@@ -1,0 +1,120 @@
+﻿@model IEnumerable<URC.Models.Event>
+@using System.Globalization
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "رویدادها" : "Events";
+}
+
+<style>
+    .event-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+        .event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .event-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .event-card .card-body {
+            padding: 1.2rem;
+        }
+
+    .badge-public {
+        background-color: #198754;
+    }
+
+    .badge-private {
+        background-color: #6c757d;
+    }
+
+    @@media (max-width: 768px) {
+        .event-card img {
+            height: 160px;
+        }
+    }
+</style>
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">
+            <i class="bi bi-calendar-event"></i> @(lang == "fa" ? "رویدادها" : "Events")
+        </h2>
+
+        <a asp-action="Create" class="btn btn-success shadow-sm">
+            <i class="bi bi-plus-circle"></i> @(lang == "fa" ? "افزودن رویداد جدید" : "Add New Event")
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center p-4 rounded-4 shadow-sm">
+            @(lang == "fa" ? "هیچ رویدادی ثبت نشده است." : "No events have been created yet.")
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 col-sm-6">
+                    <div class="card event-card">
+                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath" alt="@item.Title" />
+                        }
+                        else
+                        {
+                            <img src="/images/default-event.jpg" alt="Event" />
+                        }
+
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-1">@((lang == "fa") ? item.TitleFa : item.Title)</h5>
+
+                            <p class="text-muted small mb-2">
+                                &#128197; @item.EventDate.ToString("dddd, dd MMM yyyy", CultureInfo.InvariantCulture)
+                                @if (!string.IsNullOrEmpty(item.Location))
+                                {
+
+                                    @item.Location
+                                }
+                            </p>
+
+                            <p class="small text-secondary">
+                                @((lang == "fa") ? item.DescriptionFa : item.Description)
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="badge @(item.IsPublic ? "badge-public" : "badge-private")">
+                                    @(item.IsPublic ? (lang == "fa" ? "عمومی" : "Public") : (lang == "fa" ? "خصوصی" : "Private"))
+                                </span>
+
+                                <div class="btn-group">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,116 @@
+﻿@model URC.Models.ChurchSettings
+@using URC.Models
+@using System.Text.Json
+
+<div class="container mt-4">
+    <h3 class="mb-3">✏️ Edit Church Setting</h3>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="ChurchId" class="form-label"></label>
+            <select id="ChurchSelect" asp-for="ChurchId" class="form-select"
+                    asp-items="@(new SelectList(ViewBag.Churches, "Id", "Name", Model.ChurchId))">
+                <option value="">-- Select Church --</option>
+            </select>
+            <span asp-validation-for="ChurchId" class="text-danger"></span>
+        </div>
+
+        <input type="hidden" asp-for="ChurchName" />
+        <input type="hidden" asp-for="Location" />
+
+        <div class="mb-3">
+            <label asp-for="ProgramType"></label>
+            <input asp-for="ProgramType" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ServiceDate"></label>
+            <input asp-for="ServiceDate" type="date" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ServiceStartTime"></label>
+            <input asp-for="ServiceStartTime" type="time" class="form-control" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-success">💾 Save Changes</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        const churches = @Html.Raw(JsonSerializer.Serialize((List<Church>)ViewBag.Churches));
+
+        $("#ChurchSelect").change(function () {
+            const selectedId = parseInt($(this).val());
+            const church = churches.find(c => c.Id === selectedId);
+            if (church) {
+                const location = (church.City ? church.City : '') +
+                    (church.Address ? ' - ' + church.Address : '');
+                $("input[name='Location']").val(location);
+                $("input[name='ChurchName']").val(church.Name);
+            }
+        });
+    </script>
+}
+
+
+@* @model URC.Models.ChurchSettings
+@{
+    ViewData["Title"] = "Edit Church Setting";
+}
+
+<div class="container mt-4">
+    <h2>Edit Church Setting</h2>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3">
+            <label asp-for="ChurchId" class="form-label"></label>
+            <select asp-for="ChurchId"
+                    class="form-select form-select-lg shadow-sm"
+                    asp-items="@(new SelectList(ViewBag.ChurchList, "Id", "Name", Model.ChurchId))">
+                <option value="">-- Select Church --</option>
+            </select>
+        </div>
+
+
+        <div class="mb-3">
+            <label asp-for="ProgramType" class="form-label"></label>
+            <input asp-for="ProgramType" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            
+                <label asp-for="ServiceDate" class="form-label"></label>
+                <input asp-for="ServiceDate" type="date" class="form-control" />
+                <span asp-validation-for="ServiceDate" class="text-danger"></span>
+          
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ServiceStartTime" class="form-label"></label>
+            <input asp-for="ServiceStartTime" type="time" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-success">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+
+ *@

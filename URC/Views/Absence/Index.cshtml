@@ -1,0 +1,66 @@
+﻿@model IEnumerable<URC.Models.Absence>
+@{
+    ViewData["Title"] = "My Absences";
+}
+
+<div class="container mt-4">
+    <h2>My Absences</h2>
+    <a asp-action="Create" class="btn btn-primary mb-3">Add Absence</a>
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Reason</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>@a.StartDate.ToShortDateString()</td>
+                    <td>@a.EndDate.ToShortDateString()</td>
+                    <td>@a.Reason</td>
+                  @*   <td>
+                        @if (a.IsApproved)
+                        {
+                            <span class="badge bg-success">Approved</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        }
+                    </td> *@
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+
+@* @model IEnumerable<URC.Models.Absence>
+
+<h3>غیبت‌های شما</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>تاریخ شروع</th>
+            <th>تاریخ پایان</th>
+            <th>علت</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.StartDate.ToShortDateString()</td>
+                <td>@item.EndDate.ToShortDateString()</td>
+                <td>@item.Reason</td>
+            </tr>
+        }
+    </tbody>
+</table>
+ *@

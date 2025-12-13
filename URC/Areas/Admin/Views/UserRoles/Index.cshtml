@@ -1,0 +1,317 @@
+﻿@model IEnumerable<URC.Models.UserRole>
+
+@{
+    ViewData["Title"] = "User Roles Assignment";
+    var users = ViewBag.Users as List<URC.Models.ApplicationUser>;
+    var roles = ViewBag.Roles as List<URC.Models.ChurchRole>;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    body {
+        background-color: #f8fafc;
+    }
+
+    .page-title {
+        font-weight: 700;
+        color: #2c3e50;
+    }
+
+    .assign-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.05);
+        background-color: white;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .assign-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0,0,0,.1);
+    }
+
+    .form-select, .btn {
+        border-radius: 10px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg, #007bff, #0056b3);
+        border: none;
+    }
+
+    .btn-primary:hover {
+        opacity: .9;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border-radius: 12px;
+    }
+
+    .mobile-cards {
+        display: none;
+    }
+
+    @@media (max-width: 768px) {
+        .table-container {
+            display: none;
+        }
+
+        .mobile-cards {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .mobile-cards .card {
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,.08);
+            padding: 1rem;
+        }
+
+        .mobile-cards .badge {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+        <h3 class="page-title">
+            <i class="bi bi-person-gear text-primary"></i> User Role Assignments
+        </h3>
+        <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-people"></i> Manage Users
+        </a>
+    </div>
+
+    <!-- Assign Role -->
+    <div class="assign-card p-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5 col-12">
+                <label class="form-label fw-bold">User</label>
+                <select id="userSelect" class="form-select shadow-sm">
+                    <option value="">-- Select User --</option>
+                    @foreach (var u in users)
+                    {
+                        <option value="@u.Id">@u.UserName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-5 col-12">
+                <label class="form-label fw-bold">Role</label>
+                <select id="roleSelect" class="form-select shadow-sm">
+                    <option value="">-- Select Role --</option>
+                    @foreach (var r in roles)
+                    {
+                        <option value="@r.Id">@r.NameEn (@r.RequiredCountPerService)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 col-12 d-grid">
+                <button id="assignBtn" class="btn btn-primary shadow-sm">
+                    <i class="bi bi-plus-circle"></i> Assign
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table (Desktop) -->
+    <div class="table-container bg-white shadow-sm p-3 rounded-3">
+        <table class="table table-striped align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th><i class="bi bi-person"></i> User</th>
+                    <th><i class="bi bi-award"></i> Role</th>
+                    <th><i class="bi bi-gear"></i> Action</th>
+                </tr>
+            </thead>
+            <tbody id="roleTable">
+                @foreach (var ur in Model)
+                {
+                    <tr data-id="@ur.UserId">
+                        <td>@ur.User?.UserName</td>
+                        <td>@ur.Role?.NameEn</td>
+                        <td>
+                            <button class="btn btn-outline-danger btn-sm remove-role">
+                                <i class="bi bi-x-circle"></i> Remove
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Cards (Mobile) -->
+    <div class="mobile-cards">
+        @foreach (var ur in Model)
+        {
+            <div class="card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1 fw-bold text-primary">
+                            <i class="bi bi-person"></i> @ur.User?.UserName
+                        </h6>
+                        <span class="badge bg-info text-dark">
+                            <i class="bi bi-award"></i> @ur.Role?.NameEn
+                        </span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger remove-role" data-id="@ur.UserId">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    $("#assignBtn").click(function () {
+        var userId = $("#userSelect").val();
+        var roleId = $("#roleSelect").val();
+
+        if (!userId || !roleId) {
+            alert("Please select both user and role.");
+            return;
+        }
+
+        $.post("/Admin/UserRoles/AssignRole", { userId, roleId })
+            .done(function (res) {
+                if (res.success) {
+                    alert(res.message);
+                    location.reload();
+                } else {
+                    alert(res.message);
+                }
+            });
+    });
+
+    $(".remove-role").click(function () {
+        var id = $(this).data("id");
+        if (!confirm("Remove this role?")) return;
+
+        $.post("/Admin/UserRoles/RemoveRole", { id })
+            .done(function (res) {
+                if (res.success) {
+                    alert("Removed successfully!");
+                    location.reload();
+                } else {
+                    alert("Error removing role");
+                }
+            });
+    });
+</script>
+
+
+@* @model IEnumerable<URC.Models.UserRole>
+
+@{
+    ViewData["Title"] = "User Roles Assignment";
+    var users = ViewBag.Users as List<URC.Models.ApplicationUser>;
+    var roles = ViewBag.Roles as List<URC.Models.ChurchRole>;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<div class="container mt-4">
+    <h2>User Role Assignments</h2>
+
+    <!-- Assign Role Form -->
+    <div class="card p-3 shadow-sm mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label>User</label>
+                <select id="userSelect" class="form-select">
+                    <option value="">-- Select User --</option>
+                    @foreach (var u in users)
+                    {
+                        <option value="@u.Id">@u.UserName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label>Role</label>
+                <select id="roleSelect" class="form-select">
+                    <option value="">-- Select Role --</option>
+                    @foreach (var r in roles)
+                    {
+                        <option value="@r.Id">@r.NameEn</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button id="assignBtn" class="btn btn-primary w-100">Assign</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="roleTable">
+            @foreach (var ur in Model)
+            {
+                <tr data-id="@ur.UserId">
+                    <td>@ur.User.UserName</td>
+                    <td>@ur.Role.NameEn</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm remove-role">Remove</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $("#assignBtn").click(function () {
+        var userId = $("#userSelect").val();
+        var roleId = $("#roleSelect").val();
+
+        if (!userId || !roleId) {
+            alert("Please select both user and role.");
+            return;
+        }
+
+        $.post("/Admin/UserRoles/AssignRole", { userId, roleId })
+            .done(function (res) {
+                if (res.success) {
+                    alert(res.message);
+                    location.reload();
+                } else {
+                    alert(res.message);
+                }
+            });
+    });
+
+    $(".remove-role").click(function () {
+        var row = $(this).closest("tr");
+        var id = row.data("id");
+
+        if (!confirm("Remove this role?")) return;
+
+        $.post("/Admin/UserRoles/RemoveRole", { id })
+            .done(function (res) {
+                if (res.success) {
+                    row.remove();
+                } else {
+                    alert("Error removing role");
+                }
+            });
+    });
+</script>
+ *@

@@ -1,0 +1,35 @@
+﻿@model URC.Models.ChurchRole
+
+<h2>Create New Role</h2>
+
+<form asp-action="Edit" method="post">
+    <div class="mb-3">
+        <label asp-for="NameEn" class="form-label"></label>
+        <input asp-for="NameEn" class="form-control" />
+        <span asp-validation-for="NameEn" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="NameFa" class="form-label"></label>
+        <input asp-for="NameFa" class="form-control" />
+        <span asp-validation-for="NameFa" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="RequiredCountPerService" class="form-label"></label>
+        <input asp-for="RequiredCountPerService" type="number" class="form-control" />
+        <span asp-validation-for="RequiredCountPerService" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">Active</label>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

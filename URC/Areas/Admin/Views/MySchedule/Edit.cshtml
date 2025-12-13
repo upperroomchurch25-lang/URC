@@ -1,0 +1,60 @@
+﻿@model URC.Models.News
+@using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "ویرایش خبر" : "Edit News";
+}
+
+<h3>@ViewData["Title"]</h3>
+
+<form asp-action="Edit" enctype="multipart/form-data" method="post">
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TitleFa" class="form-label"></label>
+        <input asp-for="TitleFa" class="form-control" />
+        <span asp-validation-for="TitleFa" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Content" class="form-label"></label>
+        <textarea asp-for="Content" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ContentFa" class="form-label"></label>
+        <textarea asp-for="ContentFa" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="ContentFa" class="text-danger"></span>
+    </div>
+
+    <!-- 🖼 آپلود عکس -->
+    <div class="mb-3">
+        <label class="form-label">@((lang == "fa") ? "انتخاب تصویر" : "Select Image")</label>
+        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ImagePath))
+    {
+        <div class="mt-2">
+            <img src="@Model.ImagePath" alt="News Image" width="150" class="rounded shadow-sm" />
+        </div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="PublishDate" class="form-label"></label>
+        <input asp-for="PublishDate" type="date" class="form-control" />
+        <span asp-validation-for="PublishDate" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">@((lang == "fa") ? "ذخیره" : "Save")</button>
+    <a asp-action="Index" class="btn btn-secondary">@((lang == "fa") ? "بازگشت" : "Back")</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

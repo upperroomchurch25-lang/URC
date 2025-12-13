@@ -1,0 +1,117 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model ApplicationUser
+@inject UserManager<ApplicationUser> UserManager
+
+<div class="container mt-4">
+    <h3>Edit Roles for <strong>@Model.UserName</strong></h3>
+
+    <div class="row mt-3">
+        @foreach (var role in new[] { "Admin", "GroupLeader", "Member" })
+        {
+            var isInRole = await UserManager.IsInRoleAsync(Model, role);
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm p-3 text-center">
+                    <h5 class="card-title">@role</h5>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input role-switch" type="checkbox"
+                               id="role-@role" data-role="@role" @(isInRole ? "checked" : "")>
+                        <label class="form-check-label" for="role-@role">
+                            @(isInRole ? "Assigned" : "Not Assigned")
+                        </label>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $(".role-switch").change(function () {
+                var roleName = $(this).data("role");
+                var userId = "@Model.Id";
+                var isAssigned = $(this).is(":checked");
+
+                $.ajax({
+                    url: "/Admin/Users/UpdateRole",
+                    type: "POST",
+                    data: {
+                        userId: userId,
+                        roleName: roleName,
+                        isAssigned: isAssigned
+                    },
+                    success: function (res) {
+                        var label = $("#role-" + roleName).next("label");
+                        label.text(isAssigned ? "Assigned" : "Not Assigned");
+                        // Optional: show a small toast notification
+                    },
+                    error: function (err) {
+                        alert("Error updating role.");
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+@* @model List<URC.Areas.Admin.Controllers.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Manage User Roles";
+}
+
+<div class="container mt-4">
+    <h4><i class="fa-solid fa-user-gear text-primary"></i> Manage Roles for: <span class="text-success">@ViewBag.UserName</span></h4>
+    <hr />
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Role Name</th>
+                <th class="text-center">Assigned</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model)
+            {
+                <tr>
+                    <td>@role.RoleName</td>
+                    <td class="text-center">
+                        <input type="checkbox" class="role-toggle" data-role="@role.RoleName" @(role.IsAssigned ? "checked" : "") />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-action="Index" class="btn btn-secondary mt-3">Back</a>
+</div>
+
+@section Scripts {
+    <script>
+        $(".role-toggle").change(function () {
+            const roleName = $(this).data("role");
+            const isAssigned = $(this).is(":checked");
+            const userId = '@ViewBag.UserId';
+
+            $.ajax({
+                type: "POST",
+                url: "/Admin/Users/UpdateRole",
+                data: { userId: userId, roleName: roleName, isAssigned: isAssigned },
+                success: function (res) {
+                    if (res.success) {
+                        console.log(res.message);
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Error updating role");
+                }
+            });
+        });
+    </script>
+}
+ *@

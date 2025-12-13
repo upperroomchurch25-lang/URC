@@ -1,0 +1,77 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model URC.Models.ApplicationUser
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Edit Roles";
+    var roles = ViewBag.Roles as List<IdentityRole>;
+}
+
+<div class="container mt-4">
+    <div class="text-center mb-4">
+        <h3 class="fw-bold text-primary">
+            <i class="fa-solid fa-key"></i> Edit Roles for <span class="text-dark">@Model.FirstName @Model.LastName</span>
+        </h3>
+        <p class="text-muted">Manage user permissions using the switches below.</p>
+    </div>
+
+    <div class="row mt-3">
+        @foreach (var role in roles)
+        {
+            var isInRole = await UserManager.IsInRoleAsync(Model, role.Name);
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm p-3 text-center border-0">
+                    <h5 class="card-title text-primary">@role.Name</h5>
+                    <div class="form-check form-switch d-flex justify-content-center mt-2">
+                        <input class="form-check-input role-switch" type="checkbox"
+                               id="role-@role.Name" data-role="@role.Name" @(isInRole ? "checked" : "")>
+                        <label class="form-check-label ms-2" for="role-@role.Name">
+                            @(isInRole ? "✅ Assigned" : "❌ Not Assigned")
+                        </label>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-action="Index" class="btn btn-secondary px-4">
+            <i class="fa-solid fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $(".role-switch").change(function () {
+                var roleName = $(this).data("role");
+                var userId = "@Model.Id";
+                var isAssigned = $(this).is(":checked");
+
+                $.ajax({
+                    url: "/Admin/Users/UpdateRole",
+                    type: "POST",
+                    data: {
+                        userId: userId,
+                        roleName: roleName,
+                        isAssigned: isAssigned
+                    },
+                    success: function (res) {
+                        var label = $("#role-" + roleName).next("label");
+                        label.text(isAssigned ? "✅ Assigned" : "❌ Not Assigned");
+
+                        // 🔔 toast notification
+                        var toast = $('<div class="toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-3" role="alert"><div class="d-flex"><div class="toast-body">' + roleName + (isAssigned ? " added." : " removed.") + '</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>');
+                        $("body").append(toast);
+                        var bsToast = new bootstrap.Toast(toast[0]);
+                        bsToast.show();
+                    },
+                    error: function () {
+                        alert("Error updating role.");
+                    }
+                });
+            });
+        });
+    </script>
+}

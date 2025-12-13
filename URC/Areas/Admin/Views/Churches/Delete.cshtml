@@ -1,0 +1,17 @@
+﻿@model URC.Models.Church
+@{
+    ViewData["Title"] = "Delete Church";
+}
+
+<div class="container mt-4">
+    <h2>Delete Church</h2>
+    <div class="alert alert-warning">
+        Are you sure you want to delete <strong>@Model.Name</strong>?
+    </div>
+
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

@@ -1,0 +1,234 @@
+﻿@model URC.Models.ContactMessage
+@using System.Globalization
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "تماس با ما" : "Contact Us";
+}
+
+<style>
+    .contact-container {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .contact-title {
+        font-weight: 700;
+        color: #0d6efd;
+    }
+
+    .contact-form .form-control {
+        border-radius: 10px;
+        box-shadow: none;
+    }
+
+    .contact-form .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 5px rgba(13, 110, 253, 0.3);
+    }
+
+    .contact-btn {
+        background: linear-gradient(90deg, #0d6efd, #007bff);
+        border: none;
+        border-radius: 8px;
+        padding: 10px 30px;
+        transition: all 0.2s ease;
+    }
+
+    .contact-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .map-card {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    @@media (max-width: 768px) {
+        .contact-container {
+            padding: 1.2rem;
+        }
+    }
+</style>
+
+<div class="container my-5">
+    <div class="contact-container">
+        <div class="text-center mb-5">
+            <h2 class="contact-title">
+                <i class="bi bi-envelope-paper"></i>
+                @ViewData["Title"]
+            </h2>
+            <p class="text-muted">
+                @(lang == "fa" ? "ما همیشه خوشحال می‌شویم از شما بشنویم!" : "We’d love to hear from you!")
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- فرم تماس -->
+            <div class="col-md-6">
+                <form asp-action="Contact" method="post" class="contact-form">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-bold">
+                            <i class="bi bi-person-circle text-primary"></i> @(lang == "fa" ? "نام شما" : "Your Name")
+                        </label>
+                        <input asp-for="Name" class="form-control" placeholder="@(lang == "fa" ? "نام کامل شما" : "Full Name")" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-bold">
+                            <i class="bi bi-envelope-at text-primary"></i> Email
+                        </label>
+                        <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Message" class="form-label fw-bold">
+                            <i class="bi bi-chat-dots text-primary"></i> @(lang == "fa" ? "پیام شما" : "Your Message")
+                        </label>
+                        <textarea asp-for="Message" class="form-control" rows="5" placeholder="@(lang == "fa" ? "متن پیام خود را بنویسید..." : "Write your message here...")"></textarea>
+                        <span asp-validation-for="Message" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary contact-btn w-100">
+                        <i class="bi bi-send"></i> @(lang == "fa" ? "ارسال پیام" : "Send Message")
+                    </button>
+
+                    @if (ViewBag.Success != null)
+                    {
+                        <div class="alert alert-success mt-3 text-center">
+                            <i class="bi bi-check-circle"></i>
+                            @(lang == "fa" ? "پیام شما با موفقیت ارسال شد!" : "Your message has been sent successfully!")
+                        </div>
+                    }
+                </form>
+            </div>
+
+            <!-- اطلاعات تماس و نقشه -->
+            <div class="col-md-6">
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary mb-2">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        @(lang == "fa" ? "آدرس کلیسا" : "Church Address")
+                    </h5>
+                    <p class="text-muted">
+                        @(lang == "fa" ? "گلاسگو، خیابان استوارت‌ویل ۳۷" : "Re:Hope Church West End, 37 Stewartville St, Glasgow G11 5PL")
+                    </p>
+                </div>
+
+                <div class="map-card">
+                    <iframe src="https://www.google.com/maps?q=Re:Hope Church West End, 37 Stewartville St, Glasgow G11 5PL&output=embed"
+                            width="100%"
+                            height="300"
+                            style="border:0;"
+                            allowfullscreen=""
+                            loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+@* @model URC.Models.ContactMessage
+@using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "تماس با ما" : "Contact Us";
+}
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">@ViewData["Title"]</h2>
+        <p class="text-muted">
+            @(lang == "fa" ? "با ما در ارتباط باشید" : "Get in touch with us")
+        </p>
+    </div>
+
+    <div class="container my-5">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">@ViewData["Title"]</h2>
+            <p class="text-muted">
+                @(lang == "fa" ? "با ما در ارتباط باشید" : "Get in touch with us")
+            </p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <form asp-action="Contact" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="Name">
+                            @(lang == "fa" ? "نام شما" : "Your Name")
+                        </label>
+                        <input asp-for="Name" class="form-control" placeholder="@(lang == "fa" ? "نام کامل" : "Full Name")" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="Email">
+                            @(lang == "fa" ? "ایمیل" : "Email")
+                        </label>
+                        <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="Message">
+                            @(lang == "fa" ? "پیام شما" : "Your Message")
+                        </label>
+                        <textarea asp-for="Message" class="form-control" rows="5"></textarea>
+                        <span asp-validation-for="Message" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        @(lang == "fa" ? "ارسال پیام" : "Send Message")
+                    </button>
+                </form>
+
+                @if (ViewBag.Success != null)
+                {
+                    <div class="alert alert-success mt-3">
+                        @(lang == "fa" ? "پیام شما با موفقیت ارسال شد!" : "Your message has been sent successfully!")
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-6">
+                <h5 class="fw-bold mb-2">
+                    @(lang == "fa" ? "آدرس کلیسا" : "Church Address")
+                </h5>
+                <p>
+                    @(lang == "fa" ? "گلاسگو شماره 37 خیابان استوارت‌ویل " : "Re:Hope Church West End,37 Stewartville St, Glasgow G11 5PL")
+                </p>
+                <iframe src="https://www.google.com/maps?q=Re:Hope Church West End 37 Stewartville St, Glasgow G11 5PL&output=embed"
+                        width="100%"
+                        height="300"
+                        style="border:0;"
+                        allowfullscreen=""
+                        loading="lazy">
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+
+
+        
+
+ *@

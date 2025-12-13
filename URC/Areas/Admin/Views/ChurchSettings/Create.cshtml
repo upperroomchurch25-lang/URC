@@ -1,0 +1,106 @@
+﻿@model URC.Models.ChurchSettings
+@using URC.Models
+@using System.Text.Json
+
+<div class="container mt-4">
+    <h3>🛠 Create Church Setting</h3>
+    <form asp-action="Create" method="post">
+        <div class="mb-3">
+            <label asp-for="ChurchId" class="form-label"></label>
+            <select id="ChurchSelect" asp-for="ChurchId" class="form-select"
+                    asp-items="@(new SelectList(ViewBag.Churches, "Id", "Name"))">
+                <option value="">-- Select Church --</option>
+            </select>
+            <span asp-validation-for="ChurchId" class="text-danger"></span>
+        </div>
+
+        <input type="hidden" asp-for="ChurchName" />
+        <input type="hidden" asp-for="Location" />
+
+        <div class="mb-3">
+            <label asp-for="ProgramType"></label>
+            <input asp-for="ProgramType" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ServiceDate"></label>
+            <input asp-for="ServiceDate" type="date" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ServiceStartTime"></label>
+            <input asp-for="ServiceStartTime" type="time" class="form-control" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Setting</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        const churches = @Html.Raw(JsonSerializer.Serialize((List<Church>)ViewBag.Churches));
+
+        $("#ChurchSelect").change(function () {
+            const selectedId = parseInt($(this).val());
+            const church = churches.find(c => c.Id === selectedId);
+            if (church) {
+                const location = (church.City ? church.City : '') +
+                    (church.Address ? ' - ' + church.Address : '');
+                $("input[name='Location']").val(location);
+                $("input[name='ChurchName']").val(church.Name);
+            }
+        });
+    </script>
+}
+
+
+@* @model URC.Models.ChurchSettings
+
+<div class="container mt-4">
+    <h3>🛠 Create Church Setting</h3>
+    <hr />
+
+    <form asp-action="Create" method="post">
+        <div class="mb-3">
+            <label asp-for="ChurchId" class="form-label"></label>
+            <select asp-for="ChurchId" class="form-select"
+                    asp-items="@(new SelectList(ViewBag.ChurchList, "Id", "Name"))">
+                <option value="">-- Select Church --</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ProgramType"></label>
+            <input asp-for="ProgramType" class="form-control" placeholder="e.g. Sunday Service" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ServiceDay"></label>
+            <select asp-for="ServiceDay" class="form-select" asp-items="Html.GetEnumSelectList<DayOfWeek>()">
+                <option value="">-- Select Day --</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ServiceStartTime"></label>
+            <input asp-for="ServiceStartTime" class="form-control" type="time" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Set as Active</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Setting</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+
+ *@

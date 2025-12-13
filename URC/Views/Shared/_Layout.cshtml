@@ -1,0 +1,461 @@
+﻿@using System.Globalization
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName"
+      dir="@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? "rtl" : "ltr")">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - URC</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        body {
+            /*   background-color: #121212; */
+            color: #e5e5e5;
+            font-family: 'Segoe UI', 'Vazir', sans-serif;
+        }
+
+        /* 🌙 Navbar Dark */
+        .navbar {
+            background-color: #1f1f1f !important;
+            border-bottom: 1px solid #2a2a2a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        }
+
+        .navbar-brand {
+            color: #ffffff !important;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+            .navbar-brand img {
+                height: 38px;
+                margin-inline-end: 8px;
+            }
+
+        .navbar .nav-link {
+            color: #b0b0b0 !important;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+            .navbar .nav-link:hover,
+            .navbar .nav-link.active {
+                color: #ffffff !important;
+            }
+
+        .navbar .dropdown-menu {
+            background-color: #1f1f1f;
+            border: 1px solid #333;
+        }
+
+        .dropdown-item {
+            color: #ddd;
+        }
+
+            .dropdown-item:hover {
+                background-color: #2a2a2a;
+                color: #fff;
+            }
+
+        /* 🔹 Buttons */
+        .btn-outline-light {
+            border-color: #666;
+            color: #ddd;
+        }
+
+            .btn-outline-light:hover {
+                background-color: #0d6efd;
+                color: #fff;
+            }
+
+        /* 🧩 Cards */
+        .card {
+            background-color: #1e1e1e;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            color: #ccc;
+        }
+
+            .card:hover {
+                border-color: #0d6efd;
+                box-shadow: 0 0 10px rgba(13, 110, 253, 0.3);
+            }
+
+        /* ⚫ Footer */
+          footer {
+            background-color: #1a1a1a;
+            color: #aaa;
+            padding: 2.5rem 0;
+            margin-top: 4rem;
+        }
+
+            footer h5 {
+                color: #0d6efd;
+                border-bottom: 2px solid #0d6efd;
+                display: inline-block;
+                padding-bottom: 4px;
+            }
+
+            footer a {
+                color: #bbb;
+                text-decoration: none;
+            }
+
+                footer a:hover {
+                    color: #0d6efd;
+                }
+
+            footer .social-icons i {
+                font-size: 1.3rem;
+                margin-inline-end: 0.8rem;
+                color: #ddd;
+            }
+
+                footer .social-icons i:hover {
+                    color: #0d6efd;
+                } 
+
+        /* 📱 Responsive */
+        @@media (max-width: 768px) {
+            .navbar-brand img {
+                height: 34px;
+            }
+
+            body {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    @inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+    @{
+        var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    }
+
+    <!-- 🌙 DARK NAVBAR -->
+    <nav class="navbar navbar-expand-lg fixed-top navbar-dark">
+        <div class="container @(lang == "fa" ? "flex-row-reverse" : "")">
+            <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                <img src="/images/church-logo.png" alt="Logo" />
+                @(lang == "fa" ? "کلیسای ما" : "Our Church")
+            </a>
+
+            <button class="navbar-toggler text-light" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <i class="bi bi-list fs-1"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li><a class="nav-link" asp-controller="Home" asp-action="Index">@(lang == "fa" ? "خانه" : "Home")</a></li>
+                    <li><a class="nav-link" asp-controller="PublicNews" asp-action="Index">@(lang == "fa" ? "اخبار" : "News")</a></li>
+                    <li><a class="nav-link" asp-controller="Events" asp-action="Index">@(lang == "fa" ? "رویدادها" : "Events")</a></li>
+
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <li><a class="nav-link text-warning fw-bold" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">@(lang == "fa" ? "پنل مدیریت" : "Admin Panel")</a></li>
+                    }
+
+                    <li><a class="nav-link" asp-controller="Home" asp-action="About">@(lang == "fa" ? "درباره ما" : "About")</a></li>
+                    <li><a class="nav-link" asp-controller="Home" asp-action="Contact">@(lang == "fa" ? "تماس با ما" : "Contact")</a></li>
+                </ul>
+
+                <ul class="navbar-nav @(lang == "fa" ? "me-auto" : "ms-auto")">
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <li>
+                            <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-light">
+                                    <i class="bi bi-box-arrow-right"></i> @(lang == "fa" ? "خروج" : "Logout")
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li><a class="nav-link" asp-area="Identity" asp-page="/Account/Login"><i class="bi bi-person"></i> @(lang == "fa" ? "ورود" : "Login")</a></li>
+                        <li><a class="nav-link" asp-area="Identity" asp-page="/Account/Register"><i class="bi bi-person-plus"></i> @(lang == "fa" ? "ثبت‌نام" : "Register")</a></li>
+                    }
+
+                    <li class="nav-item dropdown">
+                        <form asp-controller="Language" asp-action="SetLanguage" method="post" class="d-inline">
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                            <a class="nav-link dropdown-toggle text-light" href="#" role="button" data-bs-toggle="dropdown">
+                                🌐 @(lang == "fa" ? "فارسی" : "English")
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><button type="submit" name="culture" value="fa" class="dropdown-item">🇮🇷 فارسی</button></li>
+                                <li><button type="submit" name="culture" value="en" class="dropdown-item">🇬🇧 English</button></li>
+                            </ul>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🧩 CONTENT -->
+    <div class="container mt-5 pt-5">
+        <main role="main" class="pb-5">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- ⚫ FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="row text-center text-md-start">
+                <div class="col-md-4 mb-3">
+                    <h5>@(lang == "fa" ? "درباره کلیسا" : "About")</h5>
+                    <p class="small">
+                        @(lang == "fa"
+                            ? "کلیسای ما مکانی برای پرستش، آموزش و عشق مسیحی است."
+                            : "Our church is a place for worship, learning, and Christian love.")
+                    </p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>@(lang == "fa" ? "تماس با ما" : "Contact")</h5>
+                    <p class="small">
+                        📍 Glasgow, 37 Stewartville St<br />
+                        📞 +44 7417 522265<br />
+                        ✉️ info@church.com
+                    </p>
+                </div>
+                <div class="col-md-4 mb-3 text-center text-md-start">
+                    <h5>@(lang == "fa" ? "شبکه‌های اجتماعی" : "Follow Us")</h5>
+                    <div class="social-icons mt-2">
+                        <a href="#"><i class="bi bi-facebook"></i></a>
+                        <a href="#"><i class="bi bi-instagram"></i></a>
+                        <a href="#"><i class="bi bi-telegram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top mt-4 pt-3 text-center small text-secondary">
+                © @DateTime.Now.Year URC — @(lang == "fa" ? "تمامی حقوق محفوظ است." : "All rights reserved.")
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+@* @using System.Globalization
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName"
+      dir="@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - URC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/URC.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/cosmo/bootstrap.min.css">
+
+    @if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa")
+    {
+        <link href="~/css/bootstrap.rtl.min.css" rel="stylesheet" />
+        <style>
+            body {
+                direction: rtl;
+                text-align: right;
+                font-family: 'Vazir', Tahoma, sans-serif;
+            }
+
+            .navbar .navbar-nav {
+                margin-right: 0 !important;
+                margin-left: auto !important;
+            }
+
+            .navbar .dropdown-menu {
+                text-align: right;
+            }
+
+            /* لوگو سمت راست و منو سمت چپ در حالت فارسی */
+            .navbar .navbar-brand {
+                margin-right: 0;
+                margin-left: 1rem;
+            }
+
+            /* برای منوی موبایل در فارسی */
+            .navbar-toggler {
+                margin-left: auto;
+                margin-right: 0;
+            }
+        </style>
+    }
+
+
+</head>
+
+<body>
+    @using System.Globalization
+    @inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+    @{
+        var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    }
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+            <div class="container @(lang == "fa" ? "flex-row-reverse" : "")">
+                <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">
+                    <img src="/images/church-logo.png" alt="Logo" width="120" class="me-2" />
+                    @(lang == "fa" ? "کلیسای ما" : "Our Church")
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                @(lang == "fa" ? "خانه" : "Home")
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="PublicNews" asp-action="Index">
+                                @(lang == "fa" ? "اخبار" : "News")
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Events" asp-action="Index">
+                                @(lang == "fa" ? "رویدادها" : "Events")
+                            </a>
+                        </li>
+                         @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area="Admin"
+                                   asp-controller="Dashboard"
+                                   asp-action="Index">
+                                    @(lang == "fa" ? "پنل مدیریت" : "Admin Panel")
+                                </a>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="About">
+                                @(lang == "fa" ? "درباره ما" : "About")
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Contact">
+                                @(lang == "fa" ? "تماس با ما" : "Contact")
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav @(lang == "fa" ? "me-auto" : "ms-auto")">
+
+                  
+                        <!-- Login / Register -->
+                        @if (User?.Identity?.IsAuthenticated ?? false)
+                        {
+                           
+                            <li class="nav-item">
+                                <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link">
+                                        @(lang == "fa" ? "خروج" : "Logout")
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">
+                                    @(lang == "fa" ? "ورود" : "Login")
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">
+                                    @(lang == "fa" ? "ثبت‌نام" : "Register")
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Language Selector -->
+                        <li class="nav-item dropdown">
+                            <form asp-controller="Language" asp-action="SetLanguage" method="post" class="d-inline">
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    🌐 @(lang == "fa" ? "فارسی" : "English")
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><button type="submit" name="culture" value="fa" class="dropdown-item">🇮🇷 فارسی</button></li>
+                                    <li><button type="submit" name="culture" value="en" class="dropdown-item">🇬🇧 English</button></li>
+                                </ul>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - URC - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    
+    <footer class="bg-dark text-light mt-5 pt-4 pb-3 border-top">
+        <div class="container @(lang == "fa" ? "text-end" : "text-start")">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5 class="fw-bold">
+                        @(lang == "fa" ? "درباره کلیسا" : "About the Church")
+                    </h5>
+                    <p class="small text-muted">
+                        @(lang == "fa"
+                            ? "کلیسای ما مکانی است برای پرستش خدا، آموزش کتاب مقدس و محبت به یکدیگر."
+                            : "Our church is a place to worship God, study the Bible, and love one another.")
+                    </p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5 class="fw-bold">@((lang == "fa") ? "تماس با ما" : "Contact Us")</h5>
+                    <ul class="list-unstyled small">
+                        <li>
+                            📍 @(lang == "fa" ? "گلاسگو شماره 37 خیابان استوارت‌ویل " : "Re:Hope Church West End,37 Stewartville St, Glasgow G11 5PL")
+                        </li>
+                        <li>📞 +44</li>
+                        <li>✉️ info@church.com</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5 class="fw-bold">@((lang == "fa") ? "ما را دنبال کنید" : "Follow Us")</h5>
+                    <div>
+                        <a href="#" class="text-light me-2"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-light me-2"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-light me-2"><i class="bi bi-telegram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top pt-3 mt-3 text-center small text-muted">
+                © @DateTime.Now.Year - @(lang == "fa" ? "تمامی حقوق محفوظ است." : "All rights reserved.")
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
+ *@

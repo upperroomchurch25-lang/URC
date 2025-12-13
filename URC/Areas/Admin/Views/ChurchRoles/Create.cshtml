@@ -1,0 +1,41 @@
+﻿@using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "افزودن نقش" : "Add Role";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+            <i class="fa-solid fa-plus-circle me-2"></i>
+            <h5 class="mb-0">@ViewData["Title"]</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">@(lang == "fa" ? "نام نقش (انگلیسی)" : "Role Name (English)")</label>
+                        <input name="NameEn" class="form-control" required placeholder="e.g. Welcome Team" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">@(lang == "fa" ? "نام نقش (فارسی)" : "Role Name (Persian)")</label>
+                        <input name="NameFa" class="form-control" placeholder="مثلاً گروه خوش‌آمدگویی" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">@(lang == "fa" ? "تعداد مورد نیاز در هر برنامه" : "Required Members")</label>
+                        <input name="RequiredCountPerService" type="number" min="1" class="form-control" value="1" />
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button class="btn btn-success px-4">
+                        <i class="fa fa-save"></i> @(lang == "fa" ? "ذخیره" : "Save")
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fa fa-arrow-left"></i> @(lang == "fa" ? "بازگشت" : "Back")
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

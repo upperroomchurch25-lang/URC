@@ -1,0 +1,411 @@
+﻿@using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "خانه کلیسا" : "Church Home";
+    var news = ViewBag.News as List<URC.Models.News>;
+    var eventsList = ViewBag.Events as List<URC.Models.Event>;
+}
+
+<style>
+    body {
+        background-color: #f9fafb;
+        color: #e9ecef;
+    }
+
+    .hero {
+        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/church-hero.jpg') center/cover no-repeat;
+        color: #fff;
+        padding: 110px 20px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+        .hero h1 {
+            font-weight: 700;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+        }
+
+    .card-custom {
+        background-color: #3E5091; /*#2a2c31;*/
+        border: 1px solid #3a3d43;
+        border-radius: 14px;
+        color: #f1f1f1;
+        transition: all 0.3s ease;
+    }
+
+        .card-custom:hover {
+            transform: translateY(-4px);
+            border-color: #0d6efd;
+            box-shadow: 0 6px 15px rgba(13, 110, 253, 0.2);
+        }
+
+        .card-custom .card-body h5 {
+            color: #f8f9fa;
+        }
+
+        .card-custom .card-body p {
+            color: #d1d5db;
+        }
+
+    .icon-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #3a3d43;
+        color: #0d6efd;
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+
+    .scroll-cards {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding-bottom: 1rem;
+        scroll-snap-type: x mandatory;
+    }
+
+        .scroll-cards > a {
+            min-width: 300px;
+            scroll-snap-align: start;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .scroll-cards::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .scroll-cards::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 10px;
+        }
+
+    .text-primary {
+        color: #60a5fa !important;
+    }
+
+    .text-success {
+        color: #22c55e !important;
+    }
+
+    .text-danger {
+        color: #f87171 !important;
+    }
+
+    @@media (max-width: 768px) {
+        .hero {
+            padding: 80px 20px;
+        }
+    }
+</style>
+
+<div class="container my-5">
+
+    <!-- 🌙 Hero Section -->
+    <div class="hero mb-5">
+        <h1>@(lang == "fa" ? "خوش آمدید به کلیسای ما" : "Welcome to Our Church")</h1>
+        <p class="lead mt-3 text-light">
+            @(lang == "fa" ? "محل پرستش، محبت و رشد روحانی" : "A place for worship, love, and spiritual growth")
+        </p>
+    </div>
+
+    <!-- 📊 Stats Section -->
+    <div class="row text-center mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card card-custom p-4">
+                <div class="icon-circle"><i class="bi bi-people"></i></div>
+                <h2 class="fw-bold text-primary">@ViewBag.MembersCount</h2>
+                <p>@(lang == "fa" ? "اعضای ثبت‌نام‌شده" : "Registered Members")</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card card-custom p-4">
+                <div class="icon-circle" style="color:#22c55e;"><i class="bi bi-calendar-event"></i></div>
+                <h2 class="fw-bold text-success">@(eventsList?.Count ?? 0)</h2>
+                <p>@(lang == "fa" ? "رویدادهای آینده" : "Upcoming Events")</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card card-custom p-4">
+                <div class="icon-circle" style="color:#f87171;"><i class="bi bi-newspaper"></i></div>
+                <h2 class="fw-bold text-danger">@(news?.Count ?? 0)</h2>
+                <p>@(lang == "fa" ? "آخرین اخبار" : "Latest News")</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📰 News Section -->
+    <h3 class="fw-bold mb-4 text-primary">
+        📰 @(lang == "fa" ? "آخرین اخبار" : "Latest News")
+    </h3>
+    <div class="scroll-cards mb-5">
+        @if (news != null && news.Any())
+        {
+            foreach (var item in news)
+            {
+                <a asp-controller="PublicNews" asp-action="Details" asp-route-id="@item.Id">
+                    <div class="card card-custom">
+                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath" class="card-img-top" style="height:180px; object-fit:cover; border-bottom:1px solid #333;" />
+                        }
+                        <div class="card-body">
+                            <h5 class="fw-bold">@((lang == "fa" ? item.TitleFa : item.Title) ?? "")</h5>
+                            <p class="small">
+                                @{
+                                    var content = (lang == "fa" ? item.ContentFa : item.Content) ?? "";
+                                    @((content.Length > 100 ? content.Substring(0, 100) + "..." : content))
+                                }
+                            </p>
+                            <small class="text-secondary">@item.PublishDate.ToString("dd MMM yyyy")</small>
+                        </div>
+                    </div>
+                </a>
+            }
+        }
+        else
+        {
+            <p class="text-muted text-center">@(lang == "fa" ? "خبری وجود ندارد." : "No news available.")</p>
+        }
+    </div>
+
+    <!-- 📅 Events Section -->
+    <h3 class="fw-bold mb-4 text-success">
+        📅 @(lang == "fa" ? "رویدادهای آینده" : "Upcoming Events")
+    </h3>
+    <div class="scroll-cards">
+        @if (eventsList != null && eventsList.Any())
+        {
+            foreach (var e in eventsList)
+            {
+                <a asp-controller="Events" asp-action="Details" asp-route-id="@e.Id">
+                    <div class="card card-custom">
+                        @if (!string.IsNullOrEmpty(e.ImagePath))
+                        {
+                            <img src="@e.ImagePath" class="card-img-top" style="height:180px; object-fit:cover; border-bottom:1px solid #333;" />
+                        }
+                        <div class="card-body">
+                            <h5 class="fw-bold">@((lang == "fa" ? e.TitleFa : e.Title) ?? "")</h5>
+                            <p class="small">
+                                📆 @e.EventDate.ToString("dddd, dd MMM yyyy")
+                                @if (!string.IsNullOrEmpty(e.Location))
+                                {
+                                    <span> | 📍 @e.Location</span>
+                                }
+                            </p>
+                            <p class="small">@((lang == "fa" ? e.DescriptionFa : e.Description) ?? "")</p>
+                        </div>
+                    </div>
+                </a>
+            }
+        }
+        else
+        {
+            <p class="text-muted text-center">@(lang == "fa" ? "هیچ رویدادی تعریف نشده است." : "No upcoming events.")</p>
+        }
+    </div>
+
+</div>
+
+
+
+@* @using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "خانه کلیسا" : "Church Home";
+    var news = ViewBag.News as List<URC.Models.News>;
+    var eventsList = ViewBag.Events as List<URC.Models.Event>;
+}
+
+<style>
+    .hero {
+        background: linear-gradient(rgba(30, 58, 138, .7), rgba(30, 58, 138, .7)),
+                    url('/images/church-hero.jpg') center/cover no-repeat;
+        color: white;
+        padding: 120px 20px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 6px 16px rgba(0,0,0,.2);
+    }
+
+    .hero h1 {
+        font-weight: 700;
+        font-size: clamp(1.8rem, 4vw, 3rem);
+    }
+
+    .card-custom {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.1);
+        transition: all 0.3s ease;
+        background-color: #fff;
+    }
+
+    .card-custom:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 18px rgba(0,0,0,.2);
+    }
+
+    .icon-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #eff6ff;
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+
+    /* Scrollable cards for mobile */
+    .scroll-cards {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding-bottom: 1rem;
+        scroll-snap-type: x mandatory;
+    }
+
+    .scroll-cards > div {
+        min-width: 300px;
+        scroll-snap-align: start;
+    }
+
+    .scroll-cards::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .scroll-cards::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 10px;
+    }
+
+    @@media (max-width: 768px) {
+        .hero {
+            padding: 80px 20px;
+        }
+    }
+</style>
+
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="hero mb-5">
+        <h1>@(lang == "fa" ? "خوش آمدید به کلیسای ما" : "Welcome to Our Church")</h1>
+        <p class="lead mt-3">
+            @(lang == "fa" ? "محل پرستش، محبت و رشد روحانی" : "A place for worship, love, and spiritual growth")
+        </p>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row text-center mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card card-custom p-4">
+                <div class="icon-circle text-primary">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h2 class="fw-bold text-primary">@ViewBag.MembersCount</h2>
+                <p>@(lang == "fa" ? "اعضای ثبت‌نام‌شده" : "Registered Members")</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card card-custom p-4">
+                <div class="icon-circle text-success">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+                <h2 class="fw-bold text-success">@(eventsList?.Count ?? 0)</h2>
+                <p>@(lang == "fa" ? "رویدادهای آینده" : "Upcoming Events")</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card card-custom p-4">
+                <div class="icon-circle text-danger">
+                    <i class="bi bi-newspaper"></i>
+                </div>
+                <h2 class="fw-bold text-danger">@(news?.Count ?? 0)</h2>
+                <p>@(lang == "fa" ? "آخرین اخبار" : "Latest News")</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Section -->
+    <h3 class="fw-bold mb-4 text-primary">
+        📰 @(lang == "fa" ? "آخرین اخبار" : "Latest News")
+    </h3>
+    <div class="scroll-cards mb-5">
+        @if (news != null && news.Any())
+        {
+            foreach (var item in news)
+            {
+                <a asp-controller="PublicNews" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark">
+                    <div class="card card-custom">
+                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath" class="card-img-top" style="height:180px; object-fit:cover;" />
+                        }
+                        <div class="card-body">
+                            <h5 class="fw-bold">@((lang == "fa" ? item.TitleFa : item.Title) ?? "")</h5>
+                            <p class="text-muted small">
+                                @{
+                                    var content = (lang == "fa" ? item.ContentFa : item.Content) ?? "";
+                                    @((content.Length > 100 ? content.Substring(0, 100) + "..." : content))
+                                }
+                            </p>
+                            <small class="text-secondary">@item.PublishDate.ToString("dd MMM yyyy")</small>
+                        </div>
+                    </div>
+                </a>
+            }
+        }
+        else
+        {
+            <p class="text-muted">@(lang == "fa") ? "خبری وجود ندارد." : "No news available.")</p>
+        }
+    </div>
+
+
+    <!-- Events Section -->
+    <h3 class="fw-bold mb-4 text-success">
+        📅 @(lang == "fa" ? "رویدادهای آینده" : "Upcoming Events")
+    </h3>
+    <div class="scroll-cards">
+        @if (eventsList != null && eventsList.Any())
+        {
+            foreach (var e in eventsList)
+            {
+                <a asp-controller="Events" asp-action="Details" asp-route-id="@e.Id" class="text-decoration-none text-dark">
+                    <div class="card card-custom">
+                        @if (!string.IsNullOrEmpty(e.ImagePath))
+                        {
+                            <img src="@e.ImagePath" class="card-img-top" style="height:180px; object-fit:cover;" />
+                        }
+                        <div class="card-body">
+                            <h5 class="fw-bold">@((lang == "fa" ? e.TitleFa : e.Title) ?? "")</h5>
+                            <small class="text-muted d-block mb-2">
+                                📆 @e.EventDate.ToString("dddd, dd MMM yyyy")
+                                @if (!string.IsNullOrEmpty(e.Location))
+                                {
+                                    <span> | 📍 @e.Location</span>
+                                }
+                            </small>
+                            <p class="small">@((lang == "fa" ? e.DescriptionFa : e.Description) ?? "")</p>
+                        </div>
+                    </div>
+                </a>
+            }
+        }
+        else
+        {
+            <p class="text-muted">@(lang == "fa") ? "هیچ رویدادی تعریف نشده است." : "No upcoming events.")</p>
+        }
+    </div>
+
+</div>
+
+
+ *@

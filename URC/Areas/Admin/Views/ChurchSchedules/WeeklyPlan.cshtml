@@ -1,0 +1,185 @@
+﻿@model URC.Models.ChurchSchedule
+@using System.Globalization
+@{
+    ViewData["Title"] = "Weekly Service Plan";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📅 Service for @Model.ServiceDate.ToString("dddd, dd MMM yyyy", CultureInfo.InvariantCulture)</h2>
+        @if (User.IsInRole("Admin") || User.IsInRole("GroupLeader"))
+        {
+            if (!Model.IsConfirmed)
+            {
+                <form asp-action="ConfirmSchedule" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <button class="btn btn-success btn-sm">
+                        ✅ Finalize Schedule
+                    </button>
+                </form>
+            }
+            else
+            {
+                <span class="badge bg-success fs-6">✅ Final Confirmed</span>
+            }
+        }
+    </div>
+    <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-outline-primary" id="btnPrint">
+            🖨 Print
+        </button>
+
+        <a asp-action="ExportToPdf" asp-route-id="@Model.Id"
+           class="btn btn-outline-danger">
+            📄 Export PDF
+        </a>
+
+        <a asp-action="SendEmails" asp-route-id="@Model.Id"
+           class="btn btn-outline-success">
+            📧 Send Emails
+        </a>
+
+        <a asp-action="SendSms" asp-route-id="@Model.Id"
+           class="btn btn-outline-info">
+            📱 Send SMS
+        </a>
+    </div>
+
+    <div class="card shadow-sm p-3">
+        <table class="table table-bordered table-hover text-center align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Role</th>
+                    <th>Assigned Members</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var roleGroup in Model.Assignments.GroupBy(a => a.ChurchRole.NameEn))
+                {
+                    <tr>
+                        <td class="fw-bold">@roleGroup.Key</td>
+                        <td>
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                @foreach (var assignment in roleGroup)
+                                {
+                                    var status = assignment.Status == AttendanceStatus.Accepted ? "success"
+                                    : assignment.Status != AttendanceStatus.Accepted ? "danger"
+                                    : "secondary";
+                                    var text = assignment.Status == AttendanceStatus.Accepted ? "✅ Present"
+                                    : assignment.Status != AttendanceStatus.Pending  ? "❌ Absent"
+                                    : "⏳ Pending";
+
+                                    <div class="card border-@status shadow-sm p-2" style="width:160px">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title mb-1">@assignment.User.UserName</h6>
+                                            <span class="badge bg-@status">@text</span>
+
+                                            @if (User.Identity?.Name == assignment.User.UserName && !Model.IsConfirmed)
+                                            {
+                                                <div class="mt-2">
+                                                    <button class="btn btn-outline-success btn-sm mark-btn"
+                                                            data-id="@assignment.Id" data-present="true">
+                                                        ✅ I'm Attending
+                                                    </button>
+                                                    <button class="btn btn-outline-danger btn-sm mark-btn"
+                                                            data-id="@assignment.Id" data-present="false">
+                                                        ❌ Can't Attend
+                                                    </button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    @Html.AntiForgeryToken()
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(".mark-btn").click(function () {
+            var id = $(this).data("id");
+            var isPresent = $(this).data("present");
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                url: "/Admin/Attendance/MarkAttendance",
+                type: "POST",
+                data: {
+                    __RequestVerificationToken: token,
+                    assignmentId: id,
+                    isPresent: isPresent
+                },
+                success: function (res) {
+                    if (res.success) {
+                        const card = $("[data-id='" + id + "']").closest(".card");
+                        const badge = card.find(".badge");
+
+                        if (isPresent) {
+                            badge.removeClass("bg-danger bg-secondary")
+                                .addClass("bg-success").text("✅ Present");
+                        } else {
+                            badge.removeClass("bg-success bg-secondary")
+                                .addClass("bg-danger").text("❌ Absent");
+                        }
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Error updating attendance.");
+                }
+            });
+        });
+            <script>
+            $("#btnPrint").click(function () {
+                window.print();
+            });
+    </script>
+
+    </script>
+}
+
+
+@* @model IEnumerable<URC.Models.ChurchScheduleAssignment>
+
+<div class="container mt-4">
+    <h3 class="text-center mb-4 text-primary">🗓 Weekly Church Schedule</h3>
+
+    <div class="card shadow-sm p-3">
+        <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Role</th>
+                    <th>Assigned Members</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var group in Model.GroupBy(x => x.ChurchSchedule.ServiceDate))
+                {
+                    foreach (var roleGroup in group.GroupBy(x => x.ChurchRole.NameEn))
+                    {
+                        <tr>
+                            <td>@group.Key.ToString("ddd, dd MMM yyyy")</td>
+                            <td>@roleGroup.Key</td>
+                            <td>
+                                @string.Join(", ", roleGroup.Select(r => r.User.FirstName + " " + r.User.LastName))
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-end mt-3">
+        <button class="btn btn-outline-secondary" onclick="window.print()">🖨 Print Schedule</button>
+    </div>
+</div>
+ *@

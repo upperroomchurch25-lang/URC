@@ -1,0 +1,196 @@
+﻿@model URC.Models.News
+@using System.Globalization
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "ویرایش خبر" : "Edit News";
+}
+
+<style>
+    .news-form {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+        max-width: 800px;
+        margin: 3rem auto;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #1e3a8a;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        padding: 0.6rem 0.9rem;
+    }
+
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37,99,235,0.15);
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg, #2563eb, #1e40af);
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .btn-secondary {
+        border-radius: 10px;
+    }
+
+    .preview-img {
+        max-width: 150px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    h3 {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+<div class="news-form">
+    <h3>
+        <i class="bi bi-pencil-square"></i>
+        @ViewData["Title"]
+    </h3>
+
+    <form asp-action="Edit" enctype="multipart/form-data" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">@((lang == "fa") ? "عنوان (انگلیسی)" : "Title (English)")</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="TitleFa" class="form-label">@((lang == "fa") ? "عنوان (فارسی)" : "Title (Persian)")</label>
+            <input asp-for="TitleFa" class="form-control" />
+            <span asp-validation-for="TitleFa" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Content" class="form-label">@((lang == "fa") ? "متن خبر (انگلیسی)" : "Content (English)")</label>
+            <textarea asp-for="Content" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ContentFa" class="form-label">@((lang == "fa") ? "متن خبر (فارسی)" : "Content (Persian)")</label>
+            <textarea asp-for="ContentFa" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="ContentFa" class="text-danger"></span>
+        </div>
+
+        <!-- 🖼 Upload Image -->
+        <div class="mb-3">
+            <label class="form-label">@((lang == "fa") ? "تصویر خبر" : "News Image")</label>
+            <input type="file" name="imageFile" class="form-control" accept="image/*" />
+
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <div class="mt-3">
+                    <img src="@Model.ImagePath" alt="News Image" class="preview-img" />
+                </div>
+            }
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PublishDate" class="form-label">@((lang == "fa") ? "تاریخ انتشار" : "Publish Date")</label>
+            <input asp-for="PublishDate" type="date" class="form-control" />
+            <span asp-validation-for="PublishDate" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> @((lang == "fa") ? "بازگشت" : "Back")
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> @((lang == "fa") ? "ذخیره تغییرات" : "Save Changes")
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+
+@* @model URC.Models.News
+@using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "ویرایش خبر" : "Edit News";
+}
+
+<h3>@ViewData["Title"]</h3>
+
+<form asp-action="Edit" enctype="multipart/form-data" method="post">
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TitleFa" class="form-label"></label>
+        <input asp-for="TitleFa" class="form-control" />
+        <span asp-validation-for="TitleFa" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Content" class="form-label"></label>
+        <textarea asp-for="Content" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ContentFa" class="form-label"></label>
+        <textarea asp-for="ContentFa" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="ContentFa" class="text-danger"></span>
+    </div>
+
+    <!-- 🖼 آپلود عکس -->
+    <div class="mb-3">
+        <label class="form-label">@((lang == "fa") ? "انتخاب تصویر" : "Select Image")</label>
+        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ImagePath))
+    {
+        <div class="mt-2">
+            <img src="@Model.ImagePath" alt="News Image" width="150" class="rounded shadow-sm" />
+        </div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="PublishDate" class="form-label"></label>
+        <input asp-for="PublishDate" type="date" class="form-control" />
+        <span asp-validation-for="PublishDate" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">@((lang == "fa") ? "ذخیره" : "Save")</button>
+    <a asp-action="Index" class="btn btn-secondary">@((lang == "fa") ? "بازگشت" : "Back")</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+ *@

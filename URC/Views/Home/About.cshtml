@@ -1,0 +1,167 @@
+﻿@using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "درباره ما" : "About Us";
+}
+
+<style>
+    .about-hero {
+        background: linear-gradient(rgba(13,110,253,0.85), rgba(13,110,253,0.85)), url('/images/church-inside.jpg') center/cover no-repeat;
+        color: white;
+        text-align: center;
+        padding: 100px 20px;
+        border-radius: 20px;
+        margin-bottom: 3rem;
+    }
+
+    .about-hero h1 {
+        font-weight: 700;
+        font-size: clamp(1.8rem, 4vw, 2.8rem);
+    }
+
+    .about-section {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        padding: 2.5rem;
+        line-height: 1.8;
+    }
+
+    .about-section img {
+        border-radius: 16px;
+        width: 100%;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .mission-card {
+        background: linear-gradient(135deg, #f8f9fa, #eaf2ff);
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+
+    .mission-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    .mission-card i {
+        font-size: 2.5rem;
+        color: #0d6efd;
+        margin-bottom: 1rem;
+    }
+
+    @@media (max-width: 768px) {
+        .about-section {
+            padding: 1.5rem;
+        }
+
+        .mission-card {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+
+<div class="container my-5">
+
+    <!-- Hero Section -->
+    <div class="about-hero shadow-sm">
+        <h1>@(lang == "fa" ? "درباره کلیسای ما" : "About Our Church")</h1>
+        <p class="lead mt-3">
+            @(lang == "fa"
+                ? "مأموریت ما پرستش خدا، تعلیم کلام و خدمت به جامعه است."
+                : "Our mission is to worship God, teach His Word, and serve our community.")
+        </p>
+    </div>
+
+    <!-- Main About Section -->
+    <div class="about-section mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-md-6">
+                <img src="/images/church-community.jpg" alt="Church Community" />
+            </div>
+            <div class="col-md-6">
+                <h3 class="fw-bold text-primary mb-3">
+                    @(lang == "fa" ? "کلیسایی برای همه" : "A Church for Everyone")
+                </h3>
+                <p>
+                    @(lang == "fa"
+                        ? "کلیسای ما با هدف پرستش خدای زنده، تعلیم کتاب مقدس و خدمت به مردم شکل گرفته است. ما ایمان داریم که محبت مسیح باید در رفتار و گفتار روزمره‌ی ما دیده شود."
+                        : "Our church exists to worship the living God, teach the Bible, and serve people with love. We believe Christ’s love should shine through our daily actions and words.")
+                </p>
+                <p>
+                    @(lang == "fa"
+                        ? "در هر هفته، با هم در دعا، پرستش و آموزش کتاب مقدس گردهم می‌آییم تا در ایمان خود رشد کنیم."
+                        : "Every week, we gather for prayer, worship, and Bible study to grow in faith together.")
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Section -->
+    <h3 class="fw-bold text-center mb-4">
+        @(lang == "fa" ? "ارزش‌ها و باورهای ما" : "Our Values & Beliefs")
+    </h3>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="mission-card">
+                <i class="bi bi-heart-fill"></i>
+                <h5 class="fw-bold mb-2">@(lang == "fa" ? "محبت" : "Love")</h5>
+                <p>@(lang == "fa" ? "ما محبت مسیح را در عمل نشان می‌دهیم." : "We show Christ’s love in action.")</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mission-card">
+                <i class="bi bi-book-half"></i>
+                <h5 class="fw-bold mb-2">@(lang == "fa" ? "تعلیم کلام" : "Bible Teaching")</h5>
+                <p>@(lang == "fa" ? "کلام خدا راهنمای زندگی ماست." : "The Word of God guides our lives.")</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mission-card">
+                <i class="bi bi-people-fill"></i>
+                <h5 class="fw-bold mb-2">@(lang == "fa" ? "خدمت به دیگران" : "Serving Others")</h5>
+                <p>@(lang == "fa" ? "ما برای خدمت به مردم و جامعه فراخوانده شده‌ایم." : "We are called to serve people and our community.")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@* @using System.Globalization
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "درباره ما" : "About Us";
+}
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">@ViewData["Title"]</h2>
+        <p class="text-muted">
+            @(lang == "fa"
+                ? "آشنایی با مأموریت، باورها و خدمت‌گذاران کلیسای ما"
+                : "Learn about our mission, beliefs, and ministries")
+        </p>
+    </div>
+
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <img src="/images/church-inside.jpg" class="img-fluid rounded-4 shadow-sm" alt="Church Interior" />
+        </div>
+        <div class="col-md-6">
+            <p>
+                @(lang == "fa"
+                    ? "کلیسای ما با هدف پرستش خدای زنده، تعلیم کلام و خدمت به جامعه شکل گرفته است. ما اعتقاد داریم که محبت مسیح باید در زندگی روزمره‌مان دیده شود."
+                    : "Our church exists to worship the living God, teach His Word, and serve our community. We believe that the love of Christ should be visible in our daily lives.")
+            </p>
+            <p>
+                @(lang == "fa"
+                    ? "در هر هفته، ما با هم در دعا، پرستش و آموزش کتاب مقدس گردهم می‌آییم."
+                    : "Each week we gather for prayer, worship, and Bible study.")
+            </p>
+        </div>
+    </div>
+</div>
+ *@

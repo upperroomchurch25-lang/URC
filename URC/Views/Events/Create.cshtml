@@ -1,0 +1,173 @@
+﻿@model URC.Models.Event
+@using System.Globalization
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "افزودن رویداد جدید" : "Create New Event";
+}
+
+<style>
+    .event-form {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+        max-width: 700px;
+        margin: auto;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #0d6efd;
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg, #007bff, #0d6efd);
+        border: none;
+        font-weight: 500;
+        transition: transform 0.2s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .back-link {
+        text-decoration: none;
+        color: #6c757d;
+    }
+
+    .back-link:hover {
+        color: #0d6efd;
+    }
+
+    @@media (max-width: 768px) {
+        .event-form {
+            padding: 1.2rem;
+        }
+    }
+</style>
+
+<div class="container my-5">
+    <div class="event-form">
+        <h3 class="fw-bold text-primary mb-4">
+            <i class="bi bi-calendar-plus"></i>
+            @(lang == "fa" ? "افزودن رویداد جدید" : "Create New Event")
+        </h3>
+
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label">
+                    @(lang == "fa" ? "عنوان رویداد (انگلیسی)" : "Event Title (English)")
+                </label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Sunday Worship Service" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">
+                    @(lang == "fa" ? "توضیحات (انگلیسی)" : "Description (English)")
+                </label>
+                <textarea asp-for="Description" rows="3" class="form-control" placeholder="Event description..."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="EventDate" class="form-label">
+                    @(lang == "fa" ? "تاریخ رویداد" : "Event Date")
+                </label>
+                <input asp-for="EventDate" type="datetime-local" class="form-control" />
+                <span asp-validation-for="EventDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label">
+                    @(lang == "fa" ? "محل برگزاری" : "Location")
+                </label>
+                <input asp-for="Location" class="form-control" placeholder="e.g. Church Main Hall" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="IsPublic" class="form-check-input" type="checkbox" id="isPublic" />
+                <label class="form-check-label" for="isPublic">
+                    @(lang == "fa" ? "رویداد عمومی است" : "This event is public")
+                </label>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <a asp-action="Index" class="back-link">
+                    ← @(lang == "fa" ? "بازگشت به فهرست" : "Back to List")
+                </a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-circle"></i> @(lang == "fa" ? "ذخیره رویداد" : "Save Event")
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+
+@* @model URC.Models.Event
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Event</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Title" class="control-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EventDate" class="control-label"></label>
+                <input asp-for="EventDate" class="form-control" />
+                <span asp-validation-for="EventDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Location" class="control-label"></label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsPublic" /> @Html.DisplayNameFor(model => model.IsPublic)
+                </label>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+ *@

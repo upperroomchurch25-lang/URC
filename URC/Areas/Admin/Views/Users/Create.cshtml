@@ -1,0 +1,38 @@
+﻿@model URC.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Create User";
+}
+
+<h3>Create New User</h3>
+
+<form asp-action="Create" method="post">
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label>First Name</label>
+            <input asp-for="FirstName" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>Last Name</label>
+            <input asp-for="LastName" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>Email</label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>Password</label>
+            <input name="password" type="password" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>Phone</label>
+            <input asp-for="Phone" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>Address</label>
+            <input asp-for="Address" class="form-control" />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-success">Create</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

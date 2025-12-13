@@ -1,0 +1,137 @@
+﻿@model URC.Models.ApplicationUser
+@using System.Globalization
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "ویرایش اطلاعات کاربر" : "Edit User";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-user-pen me-2"></i>
+                @(lang == "fa" ? "ویرایش اطلاعات کاربر" : "Edit User Information")
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">@(lang == "fa" ? "نام" : "First Name")</label>
+                        <input asp-for="FirstName" class="form-control" />
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">@(lang == "fa" ? "نام خانوادگی" : "Last Name")</label>
+                        <input asp-for="LastName" class="form-control" />
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">@(lang == "fa" ? "شماره تماس" : "Phone")</label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">@(lang == "fa" ? "آدرس" : "Address")</label>
+                        <input asp-for="Address" class="form-control" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3 form-check mt-3">
+                        <input asp-for="IsActive" type="checkbox" class="form-check-input" id="IsActiveCheck" />
+                        <label class="form-check-label" for="IsActiveCheck">
+                            @(lang == "fa" ? "کاربر فعال است" : "User is Active")
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="fa-solid fa-save"></i> @(lang == "fa" ? "ذخیره تغییرات" : "Save Changes")
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary px-4">
+                        <i class="fa-solid fa-arrow-left"></i> @(lang == "fa" ? "بازگشت" : "Back")
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+
+@* @using Microsoft.AspNetCore.Identity
+@model ApplicationUser
+@inject UserManager<ApplicationUser> UserManager
+
+<div class="container mt-4">
+    <h3>Edit Roles for <strong>@Model.UserName</strong></h3>
+
+    <div class="row mt-3">
+        @foreach (var role in new[] { "Admin", "GroupLeader", "Member" })
+        {
+            var isInRole = await UserManager.IsInRoleAsync(Model, role);
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm p-3 text-center">
+                    <h5 class="card-title">@role</h5>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input role-switch" type="checkbox"
+                               id="role-@role" data-role="@role" @(isInRole ? "checked" : "")>
+                        <label class="form-check-label" for="role-@role">
+                            @(isInRole ? "Assigned" : "Not Assigned")
+                        </label>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $(".role-switch").change(function () {
+                var roleName = $(this).data("role");
+                var userId = "@Model.Id";
+                var isAssigned = $(this).is(":checked");
+
+                $.ajax({
+                    url: "/Admin/Users/UpdateRole",
+                    type: "POST",
+                    data: {
+                        userId: userId,
+                        roleName: roleName,
+                        isAssigned: isAssigned
+                    },
+                    success: function (res) {
+                        var label = $("#role-" + roleName).next("label");
+                        label.text(isAssigned ? "Assigned" : "Not Assigned");
+                        // Optional: show a small toast notification
+                    },
+                    error: function (err) {
+                        alert("Error updating role.");
+                    }
+                });
+            });
+        });
+    </script>
+}
+ *@
