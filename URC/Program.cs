@@ -69,7 +69,8 @@ builder.Services
 builder.Services.AddControllersWithViews()
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
-
+builder.Services.AddHostedService<URC.Services.ReminderService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddControllersWithViews();
 //builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 //builder.Services.AddControllersWithViews()
@@ -105,6 +106,8 @@ await SeedRolesAndAdminAsync(app);
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+   
+       // app.UseDeveloperExceptionPage(); // 👈 فقط موقت برای پیدا کردن خطا
 }
 else
 {
@@ -178,6 +181,7 @@ async Task SeedRolesAndAdminAsync(WebApplication app)
             UserName = adminEmail,
             Email = adminEmail,
             EmailConfirmed = true
+
         };
         var result = await userManager.CreateAsync(user, adminPassword);
         if (result.Succeeded)

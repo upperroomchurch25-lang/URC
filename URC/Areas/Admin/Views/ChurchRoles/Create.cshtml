@@ -1,4 +1,55 @@
-﻿@using System.Globalization
+﻿@model URC.Models.ChurchRole
+
+<div class="container mt-4">
+    <h3>@(Model.Id == 0 ? "Create Role" : "Edit Role")</h3>
+    <hr />
+
+    <form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post">
+        @if (Model.Id != 0)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="NameEn"></label>
+                <input asp-for="NameEn" class="form-control" />
+                <span asp-validation-for="NameEn" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="NameFa"></label>
+                <input asp-for="NameFa" class="form-control" />
+                <span asp-validation-for="NameFa" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RequiredCountPerService"></label>
+            <input asp-for="RequiredCountPerService" class="form-control" />
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="RequiredMen"></label>
+                <input asp-for="RequiredMen" class="form-control" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="RequiredWomen"></label>
+                <input asp-for="RequiredWomen" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">💾 Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@* @using System.Globalization
 @{
     var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     ViewData["Title"] = lang == "fa" ? "افزودن نقش" : "Add Role";
@@ -25,8 +76,18 @@
                         <label class="form-label">@(lang == "fa" ? "تعداد مورد نیاز در هر برنامه" : "Required Members")</label>
                         <input name="RequiredCountPerService" type="number" min="1" class="form-control" value="1" />
                     </div>
+                    <div class="col-md-6">
+                        <label asp-for="RequiredMen"></label>
+                        <input asp-for="RequiredMen" class="form-control" />
+                        <span asp-validation-for="RequiredMen" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RequiredWomen"></label>
+                        <input asp-for="RequiredWomen" class="form-control" />
+                        <span asp-validation-for="RequiredWomen" class="text-danger"></span>
+                    </div>
                 </div>
-
+                
                 <div class="text-end">
                     <button class="btn btn-success px-4">
                         <i class="fa fa-save"></i> @(lang == "fa" ? "ذخیره" : "Save")
@@ -38,4 +99,4 @@
             </form>
         </div>
     </div>
-</div>
+</div> *@

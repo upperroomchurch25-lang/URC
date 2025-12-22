@@ -1,4 +1,190 @@
 ﻿@model IEnumerable<URC.Models.Member>
+@using System.Globalization
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "اعضای کلیسا" : "Church Members";
+}
+
+<style>
+    .members-container {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    h1 {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-create {
+        background: linear-gradient(90deg, #2563eb, #1e40af);
+        border: none;
+        color: #fff;
+        border-radius: 8px;
+        padding: 0.5rem 1.2rem;
+        transition: all 0.2s ease;
+    }
+
+    .btn-create:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #f9fafb;
+    }
+
+    .table thead {
+        background: #1e3a8a;
+        color: white;
+    }
+
+    .table td, .table th {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .photo {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #e5e7eb;
+    }
+
+    .badge-active {
+        background-color: #16a34a;
+    }
+
+    .badge-inactive {
+        background-color: #dc2626;
+    }
+
+    .btn-group .btn {
+        margin: 0 2px;
+        border-radius: 8px !important;
+        transition: all 0.2s ease;
+    }
+
+    .btn-group .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    /* 📱 Mobile View */
+    @@media (max-width: 768px) {
+        .members-container {
+            padding: 1rem;
+        }
+
+        .table {
+            font-size: 0.85rem;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+        }
+
+        .photo {
+            width: 45px;
+            height: 45px;
+        }
+    }
+</style>
+
+<div class="members-container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>👥 @ViewData["Title"]</h1>
+        <a asp-action="Create" class="btn btn-create">
+            <i class="bi bi-person-plus"></i> @((lang == "fa") ? "افزودن عضو جدید" : "Add Member")
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center p-4 rounded-4 shadow-sm">
+            @(lang == "fa" ? "هیچ عضوی ثبت نشده است." : "No members registered yet.")
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@((lang == "fa") ? "نام" : "First Name")</th>
+                        <th>@((lang == "fa") ? "نام خانوادگی" : "Last Name")</th>
+                        <th>@((lang == "fa") ? "تاریخ عضویت" : "Join Date")</th>
+                        <th>@((lang == "fa") ? "ایمیل" : "Email")</th>
+                        <th>@((lang == "fa") ? "تلفن" : "Phone")</th>
+                        <th>@((lang == "fa") ? "تصویر" : "Photo")</th>
+                        <th>@((lang == "fa") ? "فعال" : "Active")</th>
+                        <th>@((lang == "fa") ? "وضعیت" : "Status")</th>
+                        <th>@((lang == "fa") ? "عملیات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.FirstName</td>
+                            <td>@item.LastName</td>
+                            <td>@item.JoinDate.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</td>
+                            <td>@item.Email</td>
+                            <td>@item.Phone</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.PhotoPath))
+                                {
+                                    <img src="@item.PhotoPath" alt="Member Photo" class="photo shadow-sm" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge badge-active">@(lang == "fa" ? "فعال" : "Active")</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-inactive">@(lang == "fa" ? "غیرفعال" : "Inactive")</span>
+                                }
+                            </td>
+                            <td>@item.Status</td>
+
+                            <td>
+                                <div class="btn-group">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm" title="Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning btn-sm" title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+
+@* @model IEnumerable<URC.Models.Member>
 
 @{
     ViewData["Title"] = "Index";
@@ -82,3 +268,4 @@
         }
     </tbody>
 </table>
+ *@

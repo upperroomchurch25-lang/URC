@@ -18,6 +18,8 @@ namespace URC.Models
        public int? ChurchRoleId { get; set; }  // در صورت نیاز به نقش کلی، نگه دار
 
         public ChurchRole? ChurchRole { get; set; }
+        public bool ReminderSent { get; set; } = false;
+
         public ICollection<ChurchScheduleAssignment> Assignments { get; set; } = new List<ChurchScheduleAssignment>();
     }
 

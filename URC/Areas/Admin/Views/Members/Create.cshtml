@@ -1,4 +1,158 @@
 ﻿@model URC.Models.Member
+@using System.Globalization
+
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    ViewData["Title"] = lang == "fa" ? "افزودن عضو جدید" : "Create New Member";
+}
+
+<style>
+    .member-form {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+        max-width: 700px;
+        margin: 2rem auto;
+    }
+
+    h2 {
+        color: #1e3a8a;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #1e3a8a;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        padding: 0.6rem 1rem;
+        transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 5px rgba(37,99,235,0.2);
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg, #2563eb, #1e40af);
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .btn-secondary {
+        border-radius: 8px;
+        padding: 0.6rem 1.2rem;
+    }
+
+    .preview-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-top: 0.5rem;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+
+    @@media (max-width: 768px) {
+        .member-form {
+            padding: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+        }
+    }
+</style>
+
+<div class="member-form">
+    <h2><i class="bi bi-person-plus"></i> @ViewData["Title"]</h2>
+
+    <form asp-action="Create" enctype="multipart/form-data" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" placeholder="@((lang == "fa") ? "نام" : "First Name")" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" placeholder="@((lang == "fa") ? "نام خانوادگی" : "Last Name")" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="JoinDate" class="form-label">@((lang == "fa") ? "تاریخ عضویت" : "Join Date")</label>
+            <input asp-for="JoinDate" type="date" class="form-control" />
+            <span asp-validation-for="JoinDate" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" placeholder="+44 ..." />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                @(lang == "fa" ? "تصویر رویداد" : "Event Image")
+            </label>
+            <input type="file" name="PhotoFile" accept="image/*" class="form-control" id="PhotoFile" />
+            <img id="previewImage" class="image-preview mt-2" alt="Preview" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" id="activeCheck" />
+            <label class="form-check-label" for="activeCheck">
+                @((lang == "fa") ? "فعال است" : "Is Active")
+            </label>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Status" class="form-label"></label>
+            <input asp-for="Status" class="form-control" placeholder="@((lang == "fa") ? "وضعیت عضو..." : "Member status...")" />
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> @((lang == "fa") ? "بازگشت" : "Back")
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> @((lang == "fa") ? "ذخیره عضو" : "Save Member")
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+@* @model URC.Models.Member
 
 @{
     ViewData["Title"] = "Create";
@@ -66,3 +220,4 @@
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }
+ *@

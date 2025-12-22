@@ -18,7 +18,7 @@
             <option value="">-- Choose a user --</option>
             @foreach (var u in users)
             {
-                <option value="@u.Id">@u.UserName</option>
+                <option value="@u.Id">@u.firstName @u.lastName</option>
             }
         </select>
     </div>

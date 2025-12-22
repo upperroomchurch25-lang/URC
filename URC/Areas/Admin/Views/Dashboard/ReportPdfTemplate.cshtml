@@ -1,0 +1,153 @@
+﻿@model IEnumerable<ReportItem>
+@{
+    var from = ViewBag.FromDate as DateTime?;
+    var to = ViewBag.ToDate as DateTime?;
+    var church = ViewBag.ChurchSettings as URC.Models.ChurchSettings;
+    Layout = null; // برای خروجی تمیز PDF بدون لایه‌ی اضافی
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Church Attendance Report</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 30px;
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+
+            header img {
+                height: 60px;
+                margin-bottom: 10px;
+            }
+
+        h1 {
+            color: #007bff;
+            font-size: 22pt;
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 16pt;
+            margin-top: 5px;
+            color: #444;
+        }
+
+        .meta {
+            margin-top: 10px;
+            font-size: 11pt;
+            color: #555;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .present {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .absent {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 40px;
+            border-top: 2px solid #007bff;
+            text-align: right;
+            font-size: 10pt;
+            color: #777;
+            padding-top: 10px;
+        }
+
+        .signature {
+            margin-top: 50px;
+            text-align: right;
+            font-size: 11pt;
+            color: #444;
+        }
+
+        .signature-line {
+            width: 200px;
+            border-bottom: 1px solid #444;
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+       
+            <img src="@Url.Content("~/images/church-logo.png")" alt="Church Logo" />
+       
+        <h1>@(church?.ChurchName ?? "URC Church")</h1>
+        <h2>@(church?.Location ?? "Church Attendance Report")</h2>
+        <div class="meta">
+            📅 <strong>Period:</strong> @(from?.ToString("yyyy-MM-dd") ?? "—") → @(to?.ToString("yyyy-MM-dd") ?? "—")
+        </div>
+    </header>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Role</th>
+                <th>Present</th>
+                <th>Absent</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Role</td>
+                    <td class="present">@item.Present</td>
+                    <td class="absent">@item.Absent</td>
+                    <td>@item.Total</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="signature">
+        <div class="signature-line"></div>
+        <div><strong>Pastor / Church Leader</strong></div>
+    </div>
+
+    <footer>
+        Generated on @DateTime.Now.ToString("yyyy-MM-dd HH:mm")
+        — <em>URC Church Management System</em>
+    </footer>
+
+</body>
+</html>

@@ -24,8 +24,10 @@ namespace URC.Data
         public DbSet<MemberRole> MemberRoles { get; set; }
         public DbSet<UserAvailability> UserAvailabilities { get; set; }
         public DbSet<ChurchScheduleAssignment> ChurchScheduleAssignments { get; set; }
+        public DbSet<RoleAssignmentHistory> RoleAssignmentHistories { get; set; }
         public DbSet<WeeklySchedule> WeeklySchedules { get; set; }
-       //public DbSet<ChurchSettings> ChurchSettings { get; set; }
+        //public DbSet<ChurchSettings> ChurchSettings { get; set; }
+        public DbSet<ReminderLog> ReminderLogs { get; set; }
 
         public DbSet<Church> Churches { get; set; }
         public DbSet<ChurchSettings> ChurchSettings { get; set; }

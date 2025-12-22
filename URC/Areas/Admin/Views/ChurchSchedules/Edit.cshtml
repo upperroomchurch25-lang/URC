@@ -1,81 +1,307 @@
 ﻿@model URC.Models.ChurchSchedule
-
 @{
-    ViewData["Title"] = "Review & Confirm Schedule";
+    ViewData["Title"] = "Review & Edit Schedule";
     var roles = ViewBag.Roles as List<URC.Models.ChurchRole>;
     var users = ViewBag.Users as List<URC.Models.ApplicationUser>;
 }
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h4 class="fw-bold text-primary mb-0">
+            📅 Schedule – @Model.ServiceDate.ToString("dddd, dd MMM yyyy")
+        </h4>
+        <a href="/Admin/ChurchSchedules" class="btn btn-outline-secondary btn-sm">⬅ Back</a>
+    </div>
 
-<div class="container mt-4">
-    <h2>Service Schedule — @Model.ServiceDate.ToString("dddd, dd MMM yyyy")</h2>
-
-    <table class="table table-bordered mt-3">
-        <thead>
-            <tr>
-                <th>Role</th>
-                <th>Assigned Members</th>
-                <th>Change Member</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var a in Model.Assignments)
-            {
-                <tr data-id="@a.Id">
-                    <td>@a.ChurchRole.NameEn</td>
-                    <td>@a.User.UserName</td>
-                    <td>
-                        <select class="form-select user-select">
-                            <option value="">-- Change User --</option>
-                            @foreach (var u in users)
+    <div class="accordion" id="rolesAccordion">
+        @foreach (var role in roles)
+        {
+            var assigned = Model.Assignments.Where(a => a.ChurchRoleId == role.Id).ToList();
+            <div class="accordion-item mb-2">
+                <h2 class="accordion-header" id="heading-@role.Id">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@role.Id">
+                        🎭 @role.NameEn (@assigned.Count / @role.RequiredCountPerService)
+                    </button>
+                </h2>
+                <div id="collapse-@role.Id" class="accordion-collapse collapse" data-bs-parent="#rolesAccordion">
+                    <div class="accordion-body">
+                        <ul class="list-group mb-3">
+                            @foreach (var a in assigned)
                             {
-                                <option value="@u.Id">@u.UserName</option>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@a.User.FirstName @a.User.LastName</span>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <select class="form-select form-select-sm user-select w-auto" data-id="@a.Id">
+                                            <option value="">-- Change --</option>
+                                            @foreach (var u in users)
+                                            {
+                                                <option value="@u.Id" selected="@(a.UserId == u.Id)">
+                                                    @u.FirstName @u.LastName
+                                                </option>
+                                            }
+                                        </select>
+                                        <button class="btn btn-sm btn-outline-primary update-user" data-id="@a.Id">💾</button>
+                                        <button class="btn btn-sm btn-outline-danger remove-assignment" data-id="@a.Id">❌</button>
+                                    </div>
+                                </li>
                             }
-                        </select>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                        </ul>
 
-    <div class="mt-4 text-end">
+                        <div class="input-group mb-2">
+                            <select class="form-select form-select-sm add-user" data-role="@role.Id">
+                                <option value="">-- Add New Member --</option>
+                                @foreach (var u in users)
+                                {
+                                    <option value="@u.Id">@u.FirstName @u.LastName</option>
+                                }
+                            </select>
+                            <button class="btn btn-sm btn-success add-btn" data-role="@role.Id">➕ Add</button>
+                        </div>
+
+                        <button class="btn btn-outline-danger btn-sm w-100 remove-role" data-role="@role.Id">
+                            🧩 Remove This Role
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <hr />
+
+    <div class="text-center mt-4">
+        <button id="deleteSchedule" class="btn btn-danger btn-lg">
+            🗓 Delete Entire Schedule
+        </button>
+    </div>
+
+    <div class="text-center mt-4">
         @if (!Model.IsConfirmed)
         {
-            <button id="confirmBtn" class="btn btn-success">✅ Confirm & Notify</button>
+            <button id="confirmBtn" class="btn btn-success btn-lg shadow-sm">✅ Confirm & Notify</button>
         }
         else
         {
-            <span class="badge bg-success p-2">✅ Already Confirmed</span>
+            <span class="badge bg-success fs-6 p-2">✅ Already Confirmed</span>
         }
-        <a href="/Admin/ChurchSchedules" class="btn btn-secondary ms-2">Back</a>
     </div>
 </div>
 
-<script>
-    $(".user-select").change(function () {
-        const row = $(this).closest("tr");
-        const assignmentId = row.data("id");
-        const userId = $(this).val();
+@Html.AntiForgeryToken()
 
-        if (!userId) return;
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-        $.post("/Admin/ChurchSchedules/UpdateAssignment", { assignmentId, userId }, function (res) {
-            if (res.success) {
-                row.find("td:nth-child(2)").text($(".user-select option:selected").text());
-            } else {
-                alert("Error updating user.");
-            }
+    <script>
+        const scheduleId = "@Model.Id";
+        const token = $('input[name="__RequestVerificationToken"]').val();
+
+        function showToast(msg, success = true) {
+            const bg = success ? "bg-success" : "bg-danger";
+            const toast = $(`<div class="toast align-items-center text-white ${bg} border-0 position-fixed bottom-0 end-0 m-3" role="alert">
+                                        <div class="d-flex">
+                                            <div class="toast-body">${msg}</div>
+                                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                                        </div>
+                                    </div>`);
+            $("body").append(toast);
+            new bootstrap.Toast(toast[0], { delay: 2500 }).show();
+            toast.on('hidden.bs.toast', () => toast.remove());
+        }
+
+        // 💾 Update member
+        $(".update-user").click(function () {
+            const id = $(this).data("id");
+            const userId = $(`.user-select[data-id='${id}']`).val();
+            if (!userId) return showToast("⚠️ Select a user first.", false);
+
+            $.post("/Admin/ChurchSchedules/UpdateAssignment", { __RequestVerificationToken: token, assignmentId: id, userId })
+                .done(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) setTimeout(() => location.reload(), 1000);
+                })
+                .fail(() => showToast("❌ Error updating user.", false));
         });
-    });
 
-    $("#confirmBtn").click(function () {
-        if (!confirm("Confirm this schedule and notify members?")) return;
+        // ➕ Add new member
+        $(".add-btn").click(function () {
+            const roleId = $(this).data("role");
+            const userId = $(`.add-user[data-role='${roleId}']`).val();
+            if (!userId) return showToast("⚠️ Please select a member.", false);
 
-        $.post("/Admin/ChurchSchedules/Confirm", { id: @Model.Id }, function (res) {
-            alert(res.message);
-            if (res.success) location.reload();
+            $.post("/Admin/ChurchSchedules/AddAssignment", { __RequestVerificationToken: token, scheduleId, roleId, userId })
+                .done(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) setTimeout(() => location.reload(), 1000);
+                })
+                .fail(() => showToast("❌ Error adding member.", false));
         });
-    });
+
+        // ❌ Remove single assignment
+        $(".remove-assignment").click(function () {
+            if (!confirm("Remove this member from the role?")) return;
+            const id = $(this).data("id");
+
+            $.post("/Admin/ChurchSchedules/RemoveAssignment", { __RequestVerificationToken: token, id })
+                .done(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) setTimeout(() => location.reload(), 800);
+                })
+                .fail(() => showToast("❌ Error removing member.", false));
+        });
+
+        // 🧩 Remove role
+        $(".remove-role").click(function () {
+            if (!confirm("Remove this role and all its members?")) return;
+            const roleId = $(this).data("role");
+
+            $.post("/Admin/ChurchSchedules/RemoveRoleFromSchedule", { __RequestVerificationToken: token, scheduleId, roleId })
+                .done(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) setTimeout(() => location.reload(), 800);
+                })
+                .fail(() => showToast("❌ Error removing role.", false));
+        });
+
+        // 🗓 Delete entire schedule
+        $("#deleteSchedule").click(function () {
+            if (!confirm("⚠️ This will delete the entire schedule. Continue?")) return;
+
+            $.post("/Admin/ChurchSchedules/DeleteSchedule", { __RequestVerificationToken: token, id: scheduleId })
+                .done(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) setTimeout(() => window.location.href = "/Admin/ChurchSchedules", 1000);
+                })
+                .fail(() => showToast("❌ Error deleting schedule.", false));
+        });
+
+        // ✅ Confirm & notify
+        $("#confirmBtn").click(function () {
+            if (!confirm("Confirm this schedule and notify members?")) return;
+
+            $.post("/Admin/ChurchSchedules/Confirm", { __RequestVerificationToken: token, id: scheduleId })
+                .done(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) setTimeout(() => location.reload(), 1000);
+                })
+                .fail(() => showToast("❌ Error confirming schedule.", false));
+        });
+    </script>
+}
+
+@* @model URC.Models.ChurchSchedule
+@{
+    ViewData["Title"] = "Review & Edit Schedule";
+    var roles = ViewBag.Roles as List<URC.Models.ChurchRole>;
+    var users = ViewBag.Users as List<URC.Models.ApplicationUser>;
+}
+
+
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h4 class="fw-bold text-primary mb-0">
+            📅 Schedule – @Model.ServiceDate
+        </h4>
+        <a href="/Admin/ChurchSchedules" class="btn btn-outline-secondary btn-sm">⬅ Back</a>
+    </div>
+
+    <div class="accordion" id="rolesAccordion">
+        @foreach (var role in roles)
+        {
+            var assigned = Model.Assignments.Where(a => a.ChurchRoleId == role.Id).ToList();
+            <div class="accordion-item mb-2">
+                <h2 class="accordion-header" id="heading-@role.Id">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@role.Id">
+                        🎭 @role.NameEn (@assigned.Count / @role.RequiredCountPerService)
+                    </button>
+                </h2>
+                <div id="collapse-@role.Id" class="accordion-collapse collapse" data-bs-parent="#rolesAccordion">
+                    <div class="accordion-body">
+                        <ul class="list-group mb-3">
+                            @foreach (var a in assigned)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@a.User.FirstName @a.User.LastName</span>
+                                    <div>
+                                        <select class="form-select form-select-sm d-inline w-auto user-select" data-id="@a.Id">
+                                            <option value="">-- Change --</option>
+                                            @foreach (var u in users)
+                                            {
+                                                <option value="@u.Id" selected="@(a.UserId == u.Id)">
+                                                    @u.FirstName @u.LastName
+                                                </option>
+                                            }
+                                        </select>
+                                        <button class="btn btn-sm btn-outline-primary update-user ms-1" data-id="@a.Id">💾</button>
+                                        <div class="d-flex justify-content-between mt-3">
+                                            <button class="btn btn-outline-danger btn-sm remove-assignment" data-id="@a.Id">
+                                                ❌ Remove Member
+                                            </button>
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="input-group">
+                            <select class="form-select form-select-sm add-user" data-role="@role.Id">
+                                <option value="">-- Add New Member --</option>
+                                @foreach (var u in users)
+                                {
+                                    <option value="@u.Id">@u.FirstName @u.LastName</option>
+                                }
+                            </select>
+                            <button class="btn btn-sm btn-success add-btn" data-role="@role.Id">➕ Add</button>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-3">
+                            <button class="btn btn-outline-danger btn-sm remove-role" data-role="@role.Id">
+                                🧩 Remove Role
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <hr />
+
+    <div class="text-center mt-4">
+        <button id="deleteSchedule" class="btn btn-danger btn-lg">
+            🗓 Delete Entire Schedule
+        </button>
+    </div>
+
+    <div class="text-center mt-4">
+        @if (!Model.IsConfirmed)
+        {
+            <button id="confirmBtn" class="btn btn-success btn-lg shadow-sm">✅ Confirm & Notify</button>
+        }
+        else
+        {
+            <span class="badge bg-success fs-6 p-2">✅ Already Confirmed</span>
+        }
+    </div>
+</div>
+
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+    window.scheduleUrls = {
+        updateUrl: "@Url.Action("UpdateAssignment", "ChurchSchedules", new { area = "Admin" })",
+        addUrl: "@Url.Action("AddAssignment", "ChurchSchedules", new { area = "Admin" })",
+        confirmUrl: "@Url.Action("Confirm", "ChurchSchedules", new { area = "Admin" })",
+        scheduleId: "@Model.Id"
+    };
 </script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="~/js/schedule-edit.js"></script>
+}
+
+
+ *@

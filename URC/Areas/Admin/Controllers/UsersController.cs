@@ -50,6 +50,7 @@ namespace URC.Areas.Admin.Controllers
             user.LastName = model.LastName;
             user.Email = model.Email;
             user.UserName = model.Email;
+            user.Gender = model.Gender;
             user.Phone = model.Phone;
             user.Address = model.Address;
             user.IsActive = model.IsActive;
@@ -87,6 +88,7 @@ namespace URC.Areas.Admin.Controllers
                     FirstName = model.FirstName,
                     LastName = model.LastName,
                     Phone = model.Phone,
+                    Gender= model.Gender,
                     Address = model.Address,
                     IsActive = true
                 };

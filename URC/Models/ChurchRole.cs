@@ -18,6 +18,11 @@ namespace URC.Models
         [Display(Name = "Required People Per Service")]
         [Range(1, 10)]
         public int RequiredCountPerService { get; set; }
+        [Display(Name = "Required Men")]
+        public int RequiredMen { get; set; } = 0;
+
+        [Display(Name = "Required Women")]
+        public int RequiredWomen { get; set; } = 0;
 
         [Display(Name = "Active")]
         public bool IsActive { get; set; } = true;

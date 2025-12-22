@@ -50,8 +50,8 @@ namespace URC.Areas.Admin.Controllers
         // GET: News/Create
         public IActionResult Create()
         {
-            ViewData["Title"] = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? "ایجاد خبر" : "Create News";
-            return View(new News());
+            //ViewData["Title"] = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? "ایجاد خبر" : "Create News";
+            return View();//new News());
         }
         [Authorize(Roles = "Admin,GroupLeader")]
         // POST: News/Create

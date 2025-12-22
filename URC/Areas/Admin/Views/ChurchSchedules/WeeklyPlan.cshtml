@@ -7,6 +7,158 @@
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>📅 Service for @Model.ServiceDate.ToString("dddd, dd MMM yyyy", CultureInfo.InvariantCulture)</h2>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("GroupLeader"))
+        {
+            if (!Model.IsConfirmed)
+            {
+                <form asp-action="ConfirmSchedule" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <button class="btn btn-success btn-sm">✅ Finalize Schedule</button>
+                </form>
+            }
+            else
+            {
+                <span class="badge bg-success fs-6">✅ Final Confirmed</span>
+            }
+        }
+    </div>
+
+    <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-outline-primary" id="btnPrint">🖨 Print</button>
+
+        <a asp-action="ExportToPdf" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+            📄 Export PDF
+        </a>
+
+        <button class="btn btn-outline-primary send-email" data-id="@Model.Id">
+            ✉️ Send Email
+        </button>
+
+        <button class="btn btn-outline-info send-sms" data-id="@Model.Id">
+            📱 Send SMS
+        </button>
+
+        <button class="btn btn-outline-warning send-both" data-id="@Model.Id">
+            🚀 Send Both
+        </button>
+    </div>
+
+    <div class="card shadow-sm p-3">
+        <table class="table table-bordered table-hover text-center align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Role</th>
+                    <th>Assigned Members</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var roleGroup in Model.Assignments.GroupBy(a => a.ChurchRole.NameEn))
+                {
+                    <tr>
+                        <td class="fw-bold">@roleGroup.Key</td>
+                        <td>
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                @foreach (var assignment in roleGroup)
+                                {
+                                    var status = assignment.Status == AttendanceStatus.Accepted ? "success"
+                                    : assignment.Status != AttendanceStatus.Accepted ? "danger"
+                                    : "secondary";
+                                    var text = assignment.Status == AttendanceStatus.Accepted ? "✅ Present"
+                                    : assignment.Status != AttendanceStatus.Pending ? "❌ Absent"
+                                    : "⏳ Pending";
+
+                                    <div class="card border-@status shadow-sm p-2" style="width:160px">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title mb-1">@assignment.User.FirstName-@assignment.User.LastName</h6>
+                                            <span class="badge bg-@status">@text</span>
+
+                                           @*  @if (User.Identity?.Name == assignment.User.UserName && !Model.IsConfirmed)
+                                            {
+                                                <div class="mt-2">
+                                                    <button class="btn btn-outline-success btn-sm mark-btn"
+                                                            data-id="@assignment.Id" data-present="true">
+                                                        ✅ I'm Attending
+                                                    </button>
+                                                    <button class="btn btn-outline-danger btn-sm mark-btn"
+                                                            data-id="@assignment.Id" data-present="false">
+                                                        ❌ Can't Attend
+                                                    </button>
+                                                </div>
+                                            } *@
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // 🎯 Attendance buttons
+        $(".mark-btn").click(function () {
+            var id = $(this).data("id");
+            var isPresent = $(this).data("present");
+
+            $.ajax({
+                url: "/Admin/Attendance/MarkAttendance",
+                type: "POST",
+                data: { assignmentId: id, isPresent: isPresent },
+                success: function (res) {
+                    if (res.success) {
+                        const badge = $("#row-" + id).find(".badge");
+                        badge.removeClass("bg-danger bg-secondary bg-success")
+                            .addClass(isPresent ? "bg-success" : "bg-danger")
+                            .text(isPresent ? "✅ Present" : "❌ Absent");
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () { alert("Error updating attendance."); }
+            });
+        });
+
+        // 🖨 Print button
+        $("#btnPrint").click(() => window.print());
+
+        // ✉️ SMS / Email buttons
+        function sendNotification(id, type) {
+            let url = "";
+            if (type === "email") url = "/Admin/ChurchSchedules/SendEmail";
+            else if (type === "sms") url = "/Admin/ChurchSchedules/SendSms";
+            else url = "/Admin/ChurchSchedules/SendNotifications";
+
+            $.post(url, { id: id })
+                .done(res => alert(res.message))
+                .fail(() => alert("❌ Error sending " + type));
+        }
+
+        $(".send-email").click(function () {
+            sendNotification($(this).data("id"), "email");
+        });
+        $(".send-sms").click(function () {
+            sendNotification($(this).data("id"), "sms");
+        });
+        $(".send-both").click(function () {
+            sendNotification($(this).data("id"), "both");
+        });
+    </script>
+}
+
+@* @model URC.Models.ChurchSchedule
+@using System.Globalization
+@{
+    ViewData["Title"] = "Weekly Service Plan";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📅 Service for @Model.ServiceDate.ToString("dddd, dd MMM yyyy", CultureInfo.InvariantCulture)</h2>
         @if (User.IsInRole("Admin") || User.IsInRole("GroupLeader"))
         {
             if (!Model.IsConfirmed)
@@ -33,14 +185,14 @@
             📄 Export PDF
         </a>
 
-        <a asp-action="SendEmails" asp-route-id="@Model.Id"
-           class="btn btn-outline-success">
-            📧 Send Emails
-        </a>
+        
+        <button class="btn btn-sm btn-outline-primary send-email" data-id="@Model.Id">
+            <i class="fa-solid fa-envelope"></i> Email
+        </button>
 
         <a asp-action="SendSms" asp-route-id="@Model.Id"
            class="btn btn-outline-info">
-            📱 Send SMS
+            📱 SMS
         </a>
     </div>
 
@@ -141,9 +293,34 @@
                 window.print();
             });
     </script>
+    <script>
+        function sendNotification(id, type) {
+            let url = "";
+
+        if (type === "email") url = "/Admin/ChurchSchedules/SendEmail";
+        else if (type === "sms") url = "/Admin/ChurchSchedules/SendSms";
+        else if (type === "both") url = "/Admin/ChurchSchedules/SendNotifications"; // همزمان هر دو
+
+        $.post(url, {id: id })
+                .done(res => alert(res.message))
+                .fail(() => alert("❌ Error sending " + type));
+        }
+
+        $(".send-email").click(function () {
+            sendNotification($(this).data("id"), "email");
+        });
+
+        $(".send-sms").click(function () {
+            sendNotification($(this).data("id"), "sms");
+        });
+
+        $(".send-both").click(function () {
+            sendNotification($(this).data("id"), "both");
+        });
+    </script>
 
     </script>
-}
+} *@
 
 
 @* @model IEnumerable<URC.Models.ChurchScheduleAssignment>

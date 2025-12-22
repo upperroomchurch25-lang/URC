@@ -45,6 +45,7 @@ namespace URC.Areas.Admin.Controllers
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Login", "Account");
+            ModelState.Remove("User");
 
             if (ModelState.IsValid)
             {

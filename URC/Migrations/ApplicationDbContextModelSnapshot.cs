@@ -218,6 +218,9 @@ namespace URC.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int?>("Gender")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -322,6 +325,12 @@ namespace URC.Migrations
                     b.Property<int>("RequiredCountPerService")
                         .HasColumnType("int");
 
+                    b.Property<int>("RequiredMen")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequiredWomen")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("ChurchRoles");
@@ -339,6 +348,9 @@ namespace URC.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool>("IsConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ReminderSent")
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("ServiceDate")
@@ -523,10 +535,6 @@ namespace URC.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -542,19 +550,13 @@ namespace URC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhotoPath")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("Members");
                 });
@@ -612,6 +614,34 @@ namespace URC.Migrations
                     b.ToTable("News");
                 });
 
+            modelBuilder.Entity("URC.Models.ReminderLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EmailsSent")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Errors")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ServiceDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SmsSent")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ReminderLogs");
+                });
+
             modelBuilder.Entity("URC.Models.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -627,6 +657,33 @@ namespace URC.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("URC.Models.RoleAssignmentHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ChurchRoleId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastAssignedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChurchRoleId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RoleAssignmentHistories");
                 });
 
             modelBuilder.Entity("URC.Models.ScheduleAssignment", b =>
@@ -910,16 +967,6 @@ namespace URC.Migrations
                     b.Navigation("Church");
                 });
 
-            modelBuilder.Entity("URC.Models.Member", b =>
-                {
-                    b.HasOne("URC.Models.ApplicationUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("URC.Models.MemberRole", b =>
                 {
                     b.HasOne("URC.Models.ChurchRole", "ChurchRole")
@@ -937,6 +984,25 @@ namespace URC.Migrations
                     b.Navigation("ChurchRole");
 
                     b.Navigation("Member");
+                });
+
+            modelBuilder.Entity("URC.Models.RoleAssignmentHistory", b =>
+                {
+                    b.HasOne("URC.Models.ChurchRole", "Role")
+                        .WithMany()
+                        .HasForeignKey("ChurchRoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("URC.Models.ApplicationUser", "User")
+                        .WithMany("RoleAssignmentHistories")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Role");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("URC.Models.ScheduleAssignment", b =>
@@ -1022,6 +1088,8 @@ namespace URC.Migrations
                     b.Navigation("Absences");
 
                     b.Navigation("Availabilities");
+
+                    b.Navigation("RoleAssignmentHistories");
 
                     b.Navigation("ScheduleAssignments");
 
