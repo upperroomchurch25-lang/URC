@@ -194,6 +194,50 @@
             <tbody></tbody>
         </table>
     </div>
+    <div class="container mt-4">
+        @if (ViewBag.LatestLog != null)
+        {
+            var log = ViewBag.LatestLog as URC.Models.ReminderLog;
+            <div class="card shadow p-3 mb-4 bg-light">
+                <h5>🕓 Latest Reminder Run</h5>
+                <p><strong>Date:</strong> @log.CreatedAt.ToString("g")</p>
+                <p><strong>Service:</strong> @log.ServiceDate.ToString("dddd, MMM dd")</p>
+                <p><strong>Emails Sent:</strong> <span class="text-success">@log.EmailsSent</span></p>
+                <p><strong>SMS Sent:</strong> <span class="text-primary">@log.SmsSent</span></p>
+                @if (!string.IsNullOrEmpty(log.Errors))
+                {
+                    <div class="alert alert-danger mt-2">
+                        <strong>Errors:</strong> @log.Errors
+                    </div>
+                }
+            </div>
+        }
+
+        <h5>📊 Reminder History</h5>
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Service Date</th>
+                    <th>Emails</th>
+                    <th>SMS</th>
+                    <th>Errors</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model.RecentLogs )
+                {
+                    <tr>
+                        <td>@log.CreatedAt.ToString("g")</td>
+                        <td>@log.ServiceDate.ToShortDateString()</td>
+                        <td>@log.EmailsSent</td>
+                        <td>@log.SmsSent</td>
+                        <td>@(string.IsNullOrEmpty(log.Errors) ? "—" : "⚠️")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
 
 @section Scripts {

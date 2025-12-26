@@ -165,97 +165,118 @@ namespace URC.Areas.Admin.Controllers
                 _context.ChurchSchedules.Add(schedule);
                 await _context.SaveChangesAsync();
 
-                // 4️⃣ دریافت نقش‌های فعال
+                // 4️⃣ دریافت نقش‌ها
                 var roles = await _context.ChurchRoles
-                    .Where(r => r.IsActive && (r.RequiredMen > 0 || r.RequiredWomen > 0 || r.RequiredCountPerService > 0))
+                    .Where(r => r.IsActive)
                     .ToListAsync();
 
-                if (!roles.Any())
-                    return Json(new { success = false, message = "❗ No active roles found." });
+                // 🔥 تقسیم نقش‌ها به دو دسته
+                var nonRepeatRoles = roles.Where(r => r.IsNonRepeatable).ToList();
+                var repeatableRoles = roles.Where(r => !r.IsNonRepeatable).ToList();
 
-                // 5️⃣ تخصیص اعضا برای هر نقش
-                foreach (var role in roles)
+                // لیست کاربران استفاده‌شده در نقش‌های غیرتکراری
+                var assignedUsers = new HashSet<string>();
+
+                // 5️⃣ تابع داخلی برای تخصیص نقش‌ها
+                async Task AssignRoles(List<ChurchRole> roleList)
                 {
-                    // لیست کاربران واجد شرایط برای این نقش
-                    var availableUsers = await _context.Users
-                        .Include(u => u.UserRoles)
-                        .Where(u =>
-                            u.UserRoles.Any(ur => ur.RoleId == role.Id) &&
-                            !_context.Absences.Any(a =>
-                                a.UserId == u.Id &&
-                                nextServiceDate >= a.StartDate &&
-                                nextServiceDate <= a.EndDate))
-                        .ToListAsync();
-
-                    if (!availableUsers.Any()) continue;
-
-                    // سوابق نوبت‌دهی
-                    var histories = await _context.RoleAssignmentHistories
-                        .Where(h => h.ChurchRoleId == role.Id)
-                        .ToListAsync();
-
-                    List<ApplicationUser> selected = new();
-
-                    // ✅ حالت 1: اگر جنسیت مهم نیست
-                    if (role.RequiredMen == 0 && role.RequiredWomen == 0)
+                    foreach (var role in roleList)
                     {
-                        int totalRequired = role.RequiredCountPerService > 0 ? role.RequiredCountPerService : 1;
+                        var availableUsers = await _context.Users
+                            .Include(u => u.UserRoles)
+                            .Where(u =>
+                                u.UserRoles.Any(ur => ur.RoleId == role.Id) &&
+                                !assignedUsers.Contains(u.Id) && // جلوگیری از تکرار
+                                !_context.Absences.Any(a =>
+                                    a.UserId == u.Id &&
+                                    nextServiceDate >= a.StartDate &&
+                                    nextServiceDate <= a.EndDate))
+                            .ToListAsync();
 
-                        selected = availableUsers
-                            .OrderBy(u => histories.FirstOrDefault(h => h.UserId == u.Id)?.LastAssignedDate ?? DateTime.MinValue)
-                            .ThenBy(_ => Guid.NewGuid())
-                            .Take(totalRequired)
-                            .ToList();
-                    }
-                    else
-                    {
-                        // ✅ حالت 2: بر اساس جنسیت
-                        var men = availableUsers
-                            .Where(u => u.Gender == Gender.Male)
-                            .OrderBy(u => histories.FirstOrDefault(h => h.UserId == u.Id)?.LastAssignedDate ?? DateTime.MinValue)
-                            .ThenBy(_ => Guid.NewGuid())
-                            .Take(role.RequiredMen)
-                            .ToList();
+                        if (!availableUsers.Any()) continue;
 
-                        var women = availableUsers
-                            .Where(u => u.Gender == Gender.Female)
-                            .OrderBy(u => histories.FirstOrDefault(h => h.UserId == u.Id)?.LastAssignedDate ?? DateTime.MinValue)
-                            .ThenBy(_ => Guid.NewGuid())
-                            .Take(role.RequiredWomen)
-                            .ToList();
+                        var histories = await _context.RoleAssignmentHistories
+                            .Where(h => h.ChurchRoleId == role.Id)
+                            .ToListAsync();
 
-                        selected = men.Concat(women).ToList();
-                    }
+                        List<ApplicationUser> selected;
 
-                    // 📌 ثبت اعضای انتخاب‌شده در برنامه
-                    foreach (var user in selected)
-                    {
-                        _context.ChurchScheduleAssignments.Add(new ChurchScheduleAssignment
+                        if (role.UseWeight)
                         {
-                            ChurchScheduleId = schedule.Id,
-                            UserId = user.Id,
-                            ChurchRoleId = role.Id,
-                            Status = AttendanceStatus.Pending
-                        });
+                            var userScores = new List<(ApplicationUser User, double Score)>();
 
-                        // 🕓 به‌روزرسانی تاریخ آخرین نوبت کاربر در آن نقش
-                        var history = histories.FirstOrDefault(h => h.UserId == user.Id);
-                        if (history == null)
-                        {
-                            _context.RoleAssignmentHistories.Add(new RoleAssignmentHistory
+                            foreach (var user in availableUsers)
                             {
-                                UserId = user.Id,
-                                ChurchRoleId = role.Id,
-                                LastAssignedDate = DateTime.Now
-                            });
+                                var userRole = user.UserRoles.FirstOrDefault(ur => ur.RoleId == role.Id);
+                                double weight = userRole?.Weight ?? 1.0;
+
+                                int timesAssigned = await _context.ChurchScheduleAssignments
+                                    .Include(a => a.ChurchSchedule)
+                                    .CountAsync(a =>
+                                        a.UserId == user.Id &&
+                                        a.ChurchRoleId == role.Id &&
+                                        a.ChurchSchedule.ServiceDate >= DateTime.Today.AddDays(-60));
+
+                                double score = (weight * 2) / (1 + timesAssigned);
+
+                                userScores.Add((user, score));
+                            }
+
+                            selected = userScores
+                                .OrderByDescending(x => x.Score)
+                                .ThenBy(x => histories.FirstOrDefault(h => h.UserId == x.User.Id)?.LastAssignedDate ?? DateTime.MinValue)
+                                .ThenBy(_ => Guid.NewGuid())
+                                .Take(role.RequiredCountPerService > 0 ? role.RequiredCountPerService : 1)
+                                .Select(x => x.User)
+                                .ToList();
                         }
                         else
                         {
-                            history.LastAssignedDate = DateTime.Now;
-                            _context.RoleAssignmentHistories.Update(history);
+                            selected = availableUsers
+                                .OrderBy(u => histories.FirstOrDefault(h => h.UserId == u.Id)?.LastAssignedDate ?? DateTime.MinValue)
+                                .ThenBy(_ => Guid.NewGuid())
+                                .Take(role.RequiredCountPerService > 0 ? role.RequiredCountPerService : 1)
+                                .ToList();
+                        }
+
+                        foreach (var user in selected)
+                        {
+                            // اگر نقش غیرتکراری است → کاربر را قفل کن
+                            if (role.IsNonRepeatable)
+                                assignedUsers.Add(user.Id);
+
+                            _context.ChurchScheduleAssignments.Add(new ChurchScheduleAssignment
+                            {
+                                ChurchScheduleId = schedule.Id,
+                                UserId = user.Id,
+                                ChurchRoleId = role.Id,
+                                Status = AttendanceStatus.Pending
+                            });
+
+                            var history = histories.FirstOrDefault(h => h.UserId == user.Id);
+                            if (history == null)
+                            {
+                                _context.RoleAssignmentHistories.Add(new RoleAssignmentHistory
+                                {
+                                    UserId = user.Id,
+                                    ChurchRoleId = role.Id,
+                                    LastAssignedDate = DateTime.Now
+                                });
+                            }
+                            else
+                            {
+                                history.LastAssignedDate = DateTime.Now;
+                                _context.RoleAssignmentHistories.Update(history);
+                            }
                         }
                     }
                 }
+
+                // 6️⃣ اول نقش‌های غیرتکراری
+                await AssignRoles(nonRepeatRoles);
+
+                // 7️⃣ بعد نقش‌های قابل تکرار
+                await AssignRoles(repeatableRoles);
 
                 await _context.SaveChangesAsync();
 
@@ -270,6 +291,233 @@ namespace URC.Areas.Admin.Controllers
                 return Json(new { success = false, message = "❌ " + ex.Message });
             }
         }
+
+        //public async Task<IActionResult> Generate()
+        //{
+        //    try
+        //    {
+        //        // 1️⃣ تنظیمات کلیسا
+        //        var settings = await _context.ChurchSettings
+        //            .Include(s => s.Church)
+        //            .FirstOrDefaultAsync(s => s.IsActive);
+
+        //        if (settings == null)
+        //            return Json(new { success = false, message = "⚙️ Please configure church settings first." });
+
+        //        // 2️⃣ تاریخ بعدی خدمت
+        //        var nextServiceDate = GetNextServiceDate(settings.ServiceDate?.DayOfWeek ?? DayOfWeek.Saturday);
+
+        //        if (await _context.ChurchSchedules.AnyAsync(s => s.ServiceDate.Date == nextServiceDate.Date))
+        //            return Json(new { success = false, message = $"📅 Schedule already exists for {nextServiceDate:dd MMM yyyy}." });
+
+        //        // 3️⃣ ایجاد رکورد برنامه جدید
+        //        var schedule = new ChurchSchedule
+        //        {
+        //            ServiceDate = nextServiceDate,
+        //            IsConfirmed = false
+        //        };
+        //        _context.ChurchSchedules.Add(schedule);
+        //        await _context.SaveChangesAsync();
+
+        //        // 4️⃣ دریافت نقش‌های فعال
+        //        var roles = await _context.ChurchRoles
+        //            .Where(r => r.IsActive && (r.RequiredMen > 0 || r.RequiredWomen > 0 || r.RequiredCountPerService > 0))
+        //            .ToListAsync();
+
+        //        if (!roles.Any())
+        //            return Json(new { success = false, message = "❗ No active roles found." });
+
+        //        // 5️⃣ تخصیص اعضا برای هر نقش
+        //        //foreach (var role in roles)
+        //        //{
+        //        //    // لیست کاربران واجد شرایط برای این نقش
+        //        //    var availableUsers = await _context.Users
+        //        //        .Include(u => u.UserRoles)
+        //        //        .Where(u =>
+        //        //            u.UserRoles.Any(ur => ur.RoleId == role.Id) &&
+        //        //            !_context.Absences.Any(a =>
+        //        //                a.UserId == u.Id &&
+        //        //                nextServiceDate >= a.StartDate &&
+        //        //                nextServiceDate <= a.EndDate))
+        //        //        .ToListAsync();
+
+        //        //    if (!availableUsers.Any()) continue;
+
+        //        //    // سوابق نوبت‌دهی
+        //        //    var histories = await _context.RoleAssignmentHistories
+        //        //        .Where(h => h.ChurchRoleId == role.Id)
+        //        //        .ToListAsync();
+
+        //        //    List<ApplicationUser> selected = new();
+
+        //        //    // ✅ حالت 1: اگر جنسیت مهم نیست
+        //        //    if (role.RequiredMen == 0 && role.RequiredWomen == 0)
+        //        //    {
+        //        //        int totalRequired = role.RequiredCountPerService > 0 ? role.RequiredCountPerService : 1;
+
+        //        //        selected = availableUsers
+        //        //            .OrderBy(u => histories.FirstOrDefault(h => h.UserId == u.Id)?.LastAssignedDate ?? DateTime.MinValue)
+        //        //            .ThenBy(_ => Guid.NewGuid())
+        //        //            .Take(totalRequired)
+        //        //            .ToList();
+        //        //    }
+        //        //    else
+        //        //    {
+        //        //        // ✅ حالت 2: بر اساس جنسیت
+        //        //        var men = availableUsers
+        //        //            .Where(u => u.Gender == Gender.Male)
+        //        //            .OrderBy(u => histories.FirstOrDefault(h => h.UserId == u.Id)?.LastAssignedDate ?? DateTime.MinValue)
+        //        //            .ThenBy(_ => Guid.NewGuid())
+        //        //            .Take(role.RequiredMen)
+        //        //            .ToList();
+
+        //        //        var women = availableUsers
+        //        //            .Where(u => u.Gender == Gender.Female)
+        //        //            .OrderBy(u => histories.FirstOrDefault(h => h.UserId == u.Id)?.LastAssignedDate ?? DateTime.MinValue)
+        //        //            .ThenBy(_ => Guid.NewGuid())
+        //        //            .Take(role.RequiredWomen)
+        //        //            .ToList();
+
+        //        //        selected = men.Concat(women).ToList();
+        //        //    }
+
+        //        //    // 📌 ثبت اعضای انتخاب‌شده در برنامه
+        //        //    foreach (var user in selected)
+        //        //    {
+        //        //        _context.ChurchScheduleAssignments.Add(new ChurchScheduleAssignment
+        //        //        {
+        //        //            ChurchScheduleId = schedule.Id,
+        //        //            UserId = user.Id,
+        //        //            ChurchRoleId = role.Id,
+        //        //            Status = AttendanceStatus.Pending
+        //        //        });
+
+        //        //        // 🕓 به‌روزرسانی تاریخ آخرین نوبت کاربر در آن نقش
+        //        //        var history = histories.FirstOrDefault(h => h.UserId == user.Id);
+        //        //        if (history == null)
+        //        //        {
+        //        //            _context.RoleAssignmentHistories.Add(new RoleAssignmentHistory
+        //        //            {
+        //        //                UserId = user.Id,
+        //        //                ChurchRoleId = role.Id,
+        //        //                LastAssignedDate = DateTime.Now
+        //        //            });
+        //        //        }
+        //        //        else
+        //        //        {
+        //        //            history.LastAssignedDate = DateTime.Now;
+        //        //            _context.RoleAssignmentHistories.Update(history);
+        //        //        }
+        //        //    }
+        //        //}
+
+        //        // 5️⃣ تخصیص اعضا برای هر نقش
+        //        // 5️⃣ تخصیص اعضا برای هر نقش
+        //        foreach (var role in roles)
+        //        {
+        //            var availableUsers = await _context.Users
+        //                .Include(u => u.UserRoles)
+        //                .Where(u =>
+        //                    u.UserRoles.Any(ur => ur.RoleId == role.Id) &&
+        //                    !_context.Absences.Any(a =>
+        //                        a.UserId == u.Id &&
+        //                        nextServiceDate >= a.StartDate &&
+        //                        nextServiceDate <= a.EndDate))
+        //                .ToListAsync();
+
+        //            if (!availableUsers.Any()) continue;
+
+        //            var histories = await _context.RoleAssignmentHistories
+        //                .Where(h => h.ChurchRoleId == role.Id)
+        //                .ToListAsync();
+
+        //            List<ApplicationUser> selected;
+
+        //            if (role.UseWeight)
+        //            {
+        //                // ✅ حالت ۱: نقش وزن‌دار (مثل Leader, Music)
+        //                var userScores = new List<(ApplicationUser User, double Score)>();
+
+        //                foreach (var user in availableUsers)
+        //                {
+        //                    var userRole = user.UserRoles.FirstOrDefault(ur => ur.RoleId == role.Id);
+        //                    double weight = userRole?.Weight ?? 1.0;
+
+        //                    int timesAssigned = await _context.ChurchScheduleAssignments
+        //                        .Include(a => a.ChurchSchedule)
+        //                        .CountAsync(a =>
+        //                            a.UserId == user.Id &&
+        //                            a.ChurchRoleId == role.Id &&
+        //                            a.ChurchSchedule.ServiceDate >= DateTime.Today.AddDays(-60));
+
+        //                    // فرمول جدید بر اساس وزن
+        //                    double score = (weight * 2) / (1 + timesAssigned);
+
+        //                    userScores.Add((user, score));
+        //                }
+
+        //                selected = userScores
+        //                    .OrderByDescending(x => x.Score)
+        //                    .ThenBy(x => histories.FirstOrDefault(h => h.UserId == x.User.Id)?.LastAssignedDate ?? DateTime.MinValue)
+        //                    .ThenBy(_ => Guid.NewGuid())
+        //                    .Take(role.RequiredCountPerService > 0 ? role.RequiredCountPerService : 1)
+        //                    .Select(x => x.User)
+        //                    .ToList();
+        //            }
+        //            else
+        //            {
+        //                // ✅ حالت ۲: نقش معمولی (بدون وزن)
+        //                selected = availableUsers
+        //                    .OrderBy(u => histories.FirstOrDefault(h => h.UserId == u.Id)?.LastAssignedDate ?? DateTime.MinValue)
+        //                    .ThenBy(_ => Guid.NewGuid())
+        //                    .Take(role.RequiredCountPerService > 0 ? role.RequiredCountPerService : 1)
+        //                    .ToList();
+        //            }
+
+        //            // 📌 ثبت اعضای انتخاب‌شده
+        //            foreach (var user in selected)
+        //            {
+        //                _context.ChurchScheduleAssignments.Add(new ChurchScheduleAssignment
+        //                {
+        //                    ChurchScheduleId = schedule.Id,
+        //                    UserId = user.Id,
+        //                    ChurchRoleId = role.Id,
+        //                    Status = AttendanceStatus.Pending
+        //                });
+
+        //                var history = histories.FirstOrDefault(h => h.UserId == user.Id);
+        //                if (history == null)
+        //                {
+        //                    _context.RoleAssignmentHistories.Add(new RoleAssignmentHistory
+        //                    {
+        //                        UserId = user.Id,
+        //                        ChurchRoleId = role.Id,
+        //                        LastAssignedDate = DateTime.Now
+        //                    });
+        //                }
+        //                else
+        //                {
+        //                    history.LastAssignedDate = DateTime.Now;
+        //                    _context.RoleAssignmentHistories.Update(history);
+        //                }
+        //            }
+        //        }
+
+
+
+        //        await _context.SaveChangesAsync();
+
+        //        return Json(new
+        //        {
+        //            success = true,
+        //            message = $"✅ Schedule generated successfully for {nextServiceDate:dddd, dd MMM yyyy}."
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json(new { success = false, message = "❌ " + ex.Message });
+        //    }
+        //}
 
 
         //public async Task<IActionResult> Generate()
@@ -641,14 +889,14 @@ namespace URC.Areas.Admin.Controllers
             if (schedule.IsConfirmed)
                 return Json(new { success = false, message = "✅ This schedule is already confirmed." });
 
-            //foreach (var a in schedule.Assignments)
-            //{
-            //    // اگر هنوز Pending است، ولی غیبت نزده، بشود Present
-            //    if (a.Status == AttendanceStatus.Pending)
-            //    {
-            //        a.Status = AttendanceStatus.Accepted;
-            //    }
-            //}
+            foreach (var a in schedule.Assignments)
+            {
+                // اگر هنوز Pending است، ولی غیبت نزده، بشود Present
+                if (a.Status == AttendanceStatus.Pending)
+                {
+                    a.Status = AttendanceStatus.Accepted;
+                }
+            }
             // 🔒 نهایی‌سازی برنامه
             schedule.IsConfirmed = true;
             _context.ChurchSchedules.Update(schedule);

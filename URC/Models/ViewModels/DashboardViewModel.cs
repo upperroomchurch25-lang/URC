@@ -19,6 +19,7 @@
 
         // Reminder logs
         public ReminderLog LatestLog { get; set; }
+        public List<ReminderLog> Logs { get; set; } = new();
         public List<ReminderLog> RecentLogs { get; set; } = new();
         //public int UsersCount { get; set; }
         //public int RolesCount { get; set; }

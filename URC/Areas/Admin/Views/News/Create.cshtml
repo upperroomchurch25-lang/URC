@@ -89,24 +89,26 @@
             <span asp-validation-for="ContentFa" class="text-danger"></span>
         </div>
 
-        <!-- 🖼 آپلود عکس -->
+
         @* <div class="mb-3">
-            <label class="form-label">@((lang == "fa") ? "تصویر خبر" : "News Image")</label>
-            <input type="file" name="imageFile" class="form-control" accept="image/*" />
-          
-                <div class="mt-3">
-                    <img src="@Model.ImagePath" alt="News Image" class="preview-img" />
-                </div>
-            
-        </div>
- *@
-        <div class="mb-3">
             <label class="form-label">
                 @(lang == "fa" ? "تصویر رویداد" : "Event Image")
             </label>
             <input type="file" name="imageFile" accept="image/*" class="form-control" id="imageInput" />
             <img id="previewImage" class="image-preview mt-2" alt="Preview" />
-        </div>
+        </div> *@
+       
+            <div class="mb-3">
+                <label>Main Image</label>
+                <input type="file" name="mainImageFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="mb-3">
+                <label>Gallery Images (you can select multiple)</label>
+                <input type="file" name="galleryFiles" multiple class="form-control" accept="image/*" />
+            </div>
+
+   
 
         <div class="mb-3">
             <label asp-for="PublishDate" class="form-label">@((lang == "fa") ? "تاریخ انتشار" : "Publish Date")</label>

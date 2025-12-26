@@ -46,38 +46,87 @@ namespace URC.Areas.Admin.Controllers
         }
         [Authorize(Roles = "Admin,GroupLeader")]
         [HttpPost]
-        public async Task<IActionResult> AssignRole(string userId, int roleId)
+
+  
+        public async Task<IActionResult> AssignRole(string userId, int roleId, double weight = 1.0)
         {
-            if (string.IsNullOrEmpty(userId) || roleId == 0)
-                return Json(new { success = false, message = "Invalid data" });
+            var exists = await _context.UserRoles.FirstOrDefaultAsync(x => x.UserId == userId && x.RoleId == roleId);
+            if (exists != null)
+                return Json(new { success = false, message = "User already has this role." });
 
-            var exists = await _context.UserRoles
-                .AnyAsync(ur => ur.UserId == userId && ur.RoleId == roleId);
-            if (exists)
-                return Json(new { success = false, message = "Role already assigned" });
-
-            var newRole = new UserRole
-            {
-                UserId = userId,
-                RoleId = roleId
-            };
-
+            var newRole = new UserRole { UserId = userId, RoleId = roleId, Weight = weight };
             _context.UserRoles.Add(newRole);
             await _context.SaveChangesAsync();
-            return Json(new { success = true, message = "Role assigned successfully" });
+
+            return Json(new { success = true, message = "Role assigned successfully ✅" });
         }
+
+        //public async Task<IActionResult> AssignRole(string userId, int roleId)
+        //{
+        //    if (string.IsNullOrEmpty(userId) || roleId == 0)
+        //        return Json(new { success = false, message = "Invalid data" });
+
+        //    var exists = await _context.UserRoles
+        //        .AnyAsync(ur => ur.UserId == userId && ur.RoleId == roleId);
+        //    if (exists)
+        //        return Json(new { success = false, message = "Role already assigned" });
+
+        //    var newRole = new UserRole
+        //    {
+        //        UserId = userId,
+        //        RoleId = roleId
+        //    };
+
+        //    _context.UserRoles.Add(newRole);
+        //    await _context.SaveChangesAsync();
+        //    return Json(new { success = true, message = "Role assigned successfully" });
+        //}
         [Authorize(Roles = "Admin,GroupLeader")]
         [HttpPost]
-        public async Task<IActionResult> RemoveRole(int id)
+        //public async Task<IActionResult> RemoveRole(int id)
+        //{
+        //    var ur = await _context.UserRoles.FindAsync(id);
+        //    if (ur == null)
+        //        return Json(new { success = false });
+
+        //    _context.UserRoles.Remove(ur);
+        //    await _context.SaveChangesAsync();
+        //    return Json(new { success = true });
+        //}
+
+
+
+       
+
+        
+        public async Task<IActionResult> RemoveRole(string userId, int roleId)
         {
-            var ur = await _context.UserRoles.FindAsync(id);
+            var ur = await _context.UserRoles.FirstOrDefaultAsync(x => x.UserId == userId && x.RoleId == roleId);
             if (ur == null)
-                return Json(new { success = false });
+                return Json(new { success = false, message = "Not found." });
 
             _context.UserRoles.Remove(ur);
             await _context.SaveChangesAsync();
-            return Json(new { success = true });
+
+            return Json(new { success = true, message = "Removed successfully ✅" });
         }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateWeight(string userId, int roleId, double weight)
+        {
+            var ur = await _context.UserRoles.FirstOrDefaultAsync(x => x.UserId == userId && x.RoleId == roleId);
+            if (ur == null)
+                return Json(new { success = false, message = "Role not found." });
+
+            ur.Weight = weight;
+            _context.UserRoles.Update(ur);
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Weight updated successfully ✅" });
+        }
+
+
+
     }
 }
 

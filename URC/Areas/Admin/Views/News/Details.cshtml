@@ -1,4 +1,63 @@
 ﻿@model URC.Models.News
+<div class="container my-5">
+<div class="container my-5">
+    <h2 class="fw-bold mb-3">@Model.Title</h2>
+    <p class="text-muted">@Model.PublishDate.ToString("dd MMM yyyy")</p>
+
+    @if (!string.IsNullOrEmpty(Model.MainImagePath))
+    {
+            <img src="@Model.MainImagePath"
+                 class="img-fluid rounded mb-4 shadow-sm zoomable"
+                 style="max-width: 600px; max-height: 400px; object-fit: contain;"
+                 alt="Main Image" />
+
+        //<img src="@Model.MainImagePath" class="img-fluid rounded mb-4 shadow-sm zoomable" alt="Main Image" />
+    }
+
+    <p>@Html.Raw(Model.Content)</p>
+
+    @if (Model.GalleryImages != null && Model.GalleryImages.Any())
+    {
+        <h4 class="mt-4 mb-3 text-primary">Gallery</h4>
+        <div class="row g-3">
+            @foreach (var img in Model.GalleryImages)
+            {
+                <div class="col-6 col-md-3">
+                    <img src="@img" class="img-fluid rounded shadow-sm zoomable" alt="Gallery Image" style="cursor:pointer;" />
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Modal برای نمایش عکس بزرگ -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark text-center">
+            <img id="modalImage" src="" class="img-fluid rounded" />
+        </div>
+    </div>
+</div>
+<a asp-controller="News" asp-action="Index" class="btn btn-outline-primary mt-4">
+    ← Back to News
+</a>
+</div>
+
+@section Scripts {
+<script>
+    document.querySelectorAll(".zoomable").forEach(img => {
+        img.addEventListener("click", function() {
+            const modalImg = document.getElementById("modalImage");
+            modalImg.src = this.src;
+            const modal = new bootstrap.Modal(document.getElementById("imageModal"));
+            modal.show();
+        });
+    });
+</script>
+}
+
+
+@* @model URC.Models.News
 @using System.Globalization
 
 @{
@@ -66,10 +125,27 @@
         @Model.PublishDate.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)
     </div>
 
-    @if (!string.IsNullOrEmpty(Model.ImagePath))
+    @* @if (!string.IsNullOrEmpty(Model.ImagePath))
     {
         <img src="@Model.ImagePath" alt="@Model.Title" />
+    } 
+    @if (!string.IsNullOrEmpty(Model.MainImagePath))
+    {
+        <img src="@Model.MainImagePath" class="img-fluid rounded mb-3" alt="Main Image" />
     }
+
+    @if (Model.GalleryImages != null && Model.GalleryImages.Any())
+    {
+        <div class="row">
+            @foreach (var img in Model.GalleryImages)
+            {
+                <div class="col-6 col-md-3 mb-3">
+                    <img src="@img" class="img-thumbnail" alt="Gallery Image" />
+                </div>
+            }
+        </div>
+    }
+
 
     <p>
         @Html.Raw((lang == "fa") ? Model.ContentFa : Model.Content)
@@ -85,47 +161,4 @@
     </div>
 </div>
 
-
-@* @model URC.Models.News
-
-@{
-    ViewData["Title"] = "Details";
-}
-
-<h1>Details</h1>
-
-<div>
-    <h4>News</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Title)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Title)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Content)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Content)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ImagePath)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ImagePath)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PublishDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PublishDate)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
  *@

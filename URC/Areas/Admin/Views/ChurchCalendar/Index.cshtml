@@ -81,7 +81,22 @@
             calendar.render();
         });
     </script>
-}
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // ✅ Confirm & notify
+        $("#confirmBtn").click(function () {
+            if (!confirm("Confirm this schedule and notify members?")) return;
+
+            $.post("/Admin/ChurchSchedules/Confirm", { __RequestVerificationToken: token, id: scheduleId })
+                .done(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) setTimeout(() => location.reload(), 1000);
+                })
+                .fail(() => showToast("❌ Error confirming schedule.", false));
+        });
+            </script>
+} 
 
 @* @{
     ViewData["Title"] = "📅 Church Calendar";

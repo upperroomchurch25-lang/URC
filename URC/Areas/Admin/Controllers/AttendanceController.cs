@@ -39,39 +39,67 @@ namespace URC.Controllers
 
         // 🙋‍♂️ اعضا فقط حضور خودشان را تغییر دهند
         [Authorize(Roles = "Member,GroupLeader,Admin")]
-       
         [HttpPost]
         public async Task<IActionResult> MarkAttendance(int assignmentId, bool isPresent)
         {
-            try
+            var assignment = await _context.ChurchScheduleAssignments
+                .Include(a => a.User)
+                .FirstOrDefaultAsync(a => a.Id == assignmentId);
+
+            if (assignment == null)
+                return Json(new { success = false, message = "Assignment not found." });
+
+            // دسترسی کاربر فعلی
+            var currentUser = await _userManager.GetUserAsync(User);
+            var isAdmin = await _userManager.IsInRoleAsync(currentUser, "Admin");
+            var isLeader = await _userManager.IsInRoleAsync(currentUser, "Leader");
+
+            // فقط ادمین و لیدر می‌تونن برای بقیه بزنن
+            if (!isAdmin && !isLeader && assignment.UserId != currentUser.Id)
             {
-                var userId = _userManager.GetUserId(User);
-
-                // پیدا کردن رکورد تخصیص مخصوص این کاربر
-                var assignment = await _context.ChurchScheduleAssignments
-                    .Include(a => a.ChurchSchedule)
-                    .FirstOrDefaultAsync(a => a.Id == assignmentId && a.UserId == userId);
-
-                if (assignment == null)
-                    return Json(new { success = false, message = "Assignment not found or unauthorized." });
-
-                if (assignment.ChurchSchedule.IsConfirmed)
-                    return Json(new { success = false, message = "Schedule is already finalized." });
-
-                // ثبت حضور یا غیبت فقط برای خود شخص
-                assignment.Status = isPresent
-     ? AttendanceStatus.Accepted
-     : AttendanceStatus.Absent;
-                _context.Update(assignment);
-                await _context.SaveChangesAsync();
-
-                return Json(new { success = true });
+                return Json(new { success = false, message = "Access denied. You can only update your own attendance." });
             }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, message = ex.Message });
-            }
+
+            // تغییر وضعیت
+            assignment.Status = isPresent ? AttendanceStatus.Accepted : AttendanceStatus.Absent;
+            _context.Update(assignment);
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Attendance updated successfully." });
         }
+
+        //   [HttpPost]
+        //   public async Task<IActionResult> MarkAttendance(int assignmentId, bool isPresent)
+        //   {
+        //       try
+        //       {
+        //           var userId = _userManager.GetUserId(User);
+
+        //           // پیدا کردن رکورد تخصیص مخصوص این کاربر
+        //           var assignment = await _context.ChurchScheduleAssignments
+        //               .Include(a => a.ChurchSchedule)
+        //               .FirstOrDefaultAsync(a => a.Id == assignmentId && a.UserId == userId);
+
+        //           if (assignment == null)
+        //               return Json(new { success = false, message = "Assignment not found or unauthorized." });
+
+        //           if (assignment.ChurchSchedule.IsConfirmed)
+        //               return Json(new { success = false, message = "Schedule is already finalized." });
+
+        //           // ثبت حضور یا غیبت فقط برای خود شخص
+        //           assignment.Status = isPresent
+        //? AttendanceStatus.Accepted
+        //: AttendanceStatus.Absent;
+        //           _context.Update(assignment);
+        //           await _context.SaveChangesAsync();
+
+        //           return Json(new { success = true });
+        //       }
+        //       catch (Exception ex)
+        //       {
+        //           return Json(new { success = false, message = ex.Message });
+        //       }
+        //   }
 
     }
 }

@@ -93,6 +93,31 @@
     <h3 class="mb-4 text-primary">
         <i class="bi bi-calendar-week"></i> My Church Schedule
     </h3>
+   @if (User.IsInRole("Admin") || User.IsInRole("GroupLeader"))
+{
+    <div class="mb-4">
+        <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+            <div class="input-group" style="max-width: 400px;">
+                <label class="input-group-text bg-primary text-white fw-bold">
+                    <i class="bi bi-person-circle me-2"></i> Select Member
+                </label>
+                    <select name="userId" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- All Members --</option>
+                        @foreach (var u in ViewBag.Users)
+                        {
+                            var isSelected = Context.Request.Query["userId"] == u.Id ? "selected" : "";
+                            @Html.Raw($"<option value='{u.Id}' {isSelected}>{u.FirstName}  {u.LastName}</option>")
+                        }
+                    </select>
+
+            </div>
+            <button type="submit" class="btn btn-outline-primary">
+                <i class="bi bi-search"></i> View
+            </button>
+        </form>
+    </div>
+}
+
 
     <!-- Summary Chart -->
     <div class="chart-card text-center">
@@ -171,6 +196,51 @@
             </tbody>
         </table>
     </div>
+</div>
+<!-- Mobile view cards -->
+<div class="mobile-cards">
+    @foreach (var item in Model)
+    {
+        <div class="card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>@item.ChurchSchedule.ServiceDate.ToString("dd MMM yyyy")</strong>
+                <span class="badge bg-light text-dark">@item.ChurchRole?.NameEn</span>
+            </div>
+
+            <div class="mb-2">
+                @if (item.Status == AttendanceStatus.Accepted)
+                {
+                    <span class="status-badge status-present"><i class="bi bi-check-circle"></i> Present</span>
+                }
+                else if (item.Status == AttendanceStatus.Absent || item.Status == AttendanceStatus.SystemAbsent)
+                {
+                    <span class="status-badge status-absent"><i class="bi bi-x-circle"></i> Absent</span>
+                }
+                else
+                {
+                    <span class="status-badge status-pending"><i class="bi bi-hourglass-split"></i> Pending</span>
+                }
+            </div>
+
+            <div>
+                @if (!item.ChurchSchedule.IsConfirmed)
+                {
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success btn-sm mark-btn flex-fill" data-id="@item.Id" data-present="true">
+                            <i class="bi bi-hand-thumbs-up"></i>
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm mark-btn flex-fill" data-id="@item.Id" data-present="false">
+                            <i class="bi bi-hand-thumbs-down"></i>
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <span class="text-muted small">Finalized</span>
+                }
+            </div>
+        </div>
+    }
 </div>
 
 @section Scripts {

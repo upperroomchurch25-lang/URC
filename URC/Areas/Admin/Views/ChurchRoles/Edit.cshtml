@@ -38,7 +38,14 @@
                 <input asp-for="RequiredWomen" class="form-control" />
             </div>
         </div>
-
+        <div class="form-check mt-2">
+            <input asp-for="UseWeight" class="form-check-input" />
+            <label asp-for="UseWeight" class="form-check-label">Use Weight for this role</label>
+        </div>
+        <div class="form-check mt-2">
+            <input asp-for="IsNonRepeatable" class="form-check-input" />
+            <label asp-for="IsNonRepeatable" class="form-check-label">IsNonRepeatable</label>
+        </div>
         <div class="form-check mb-3">
             <input asp-for="IsActive" class="form-check-input" />
             <label asp-for="IsActive" class="form-check-label"></label>

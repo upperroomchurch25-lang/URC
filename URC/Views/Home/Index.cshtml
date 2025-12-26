@@ -150,9 +150,9 @@
             {
                 <a asp-controller="PublicNews" asp-action="Details" asp-route-id="@item.Id">
                     <div class="card card-custom">
-                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                        @if (!string.IsNullOrEmpty(item.MainImagePath))
                         {
-                            <img src="@item.ImagePath" class="card-img-top" style="height:180px; object-fit:cover; border-bottom:1px solid #333;" />
+                            <img src="@item.MainImagePath" class="card-img-top" style="height:180px; object-fit:cover; border-bottom:1px solid #333;" />
                         }
                         <div class="card-body">
                             <h5 class="fw-bold">@((lang == "fa" ? item.TitleFa : item.Title) ?? "")</h5>

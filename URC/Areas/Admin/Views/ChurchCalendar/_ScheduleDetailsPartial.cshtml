@@ -48,9 +48,13 @@
         }
         else
         {
-            <a asp-action="ConfirmSchedule" asp-controller="ChurchSchedules" asp-route-id="@Model.Id" class="btn btn-success btn-sm">
+            <form asp-action="Confirm" asp-controller="ChurchSchedules" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button type="submit" class="btn btn-success btn-sm">Confirm Schedule</button>
+            </form>
+
+            @* <a asp-area="Admin" asp-action="Confirm" asp-controller="ChurchSchedules" asp-route-id="@Model.Id" class="btn btn-success btn-sm">
                 Confirm Schedule
-            </a>
+            </a> *@
         }
     </div>
 </div>

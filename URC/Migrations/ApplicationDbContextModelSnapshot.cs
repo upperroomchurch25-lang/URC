@@ -314,6 +314,9 @@ namespace URC.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsNonRepeatable")
+                        .HasColumnType("bit");
+
                     b.Property<string>("NameEn")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -330,6 +333,9 @@ namespace URC.Migrations
 
                     b.Property<int>("RequiredWomen")
                         .HasColumnType("int");
+
+                    b.Property<bool>("UseWeight")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 
@@ -585,29 +591,25 @@ namespace URC.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Content")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ContentFa")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ImagePath")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                    b.Property<string>("GalleryImagesJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MainImagePath")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("PublishDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TitleFa")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -812,6 +814,9 @@ namespace URC.Migrations
 
                     b.Property<int?>("RoleId1")
                         .HasColumnType("int");
+
+                    b.Property<double>("Weight")
+                        .HasColumnType("float");
 
                     b.HasKey("UserId", "RoleId");
 

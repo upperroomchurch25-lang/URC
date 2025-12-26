@@ -22,21 +22,62 @@ namespace URC.Controllers
         }
 
         // 📅 صفحه اصلی برنامه‌های من
-        public async Task<IActionResult> Index()
+
+        public async Task<IActionResult> Index(string? userId = null)
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null)
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null)
                 return RedirectToAction("Login", "Account");
 
-            var schedules = await _context.ChurchScheduleAssignments
+            var isAdmin = await _userManager.IsInRoleAsync(currentUser, "Admin");
+            var isLeader = await _userManager.IsInRoleAsync(currentUser, "GroupLeader");
+
+            IQueryable<ChurchScheduleAssignment> query = _context.ChurchScheduleAssignments
                 .Include(a => a.ChurchSchedule)
                 .Include(a => a.ChurchRole)
-                .Where(a => a.UserId == user.Id)
-                .OrderBy(a => a.ChurchSchedule.ServiceDate)
-                .ToListAsync();
+                .Include(a => a.User)
+                .OrderBy(a => a.ChurchSchedule.ServiceDate);
+
+            if (!isAdmin && !isLeader)
+            {
+                // فقط برنامه‌های خودش را ببیند
+                query = query.Where(a => a.UserId == currentUser.Id);
+            }
+            else if (!string.IsNullOrEmpty(userId))
+            {
+                // ادمین یا لیدر می‌تونه برای شخص خاصی ببیند
+                query = query.Where(a => a.UserId == userId);
+            }
+
+            var schedules = await query.ToListAsync();
+
+            // برای Dropdown فهرست اعضا (در View)
+            if (isAdmin || isLeader)
+            {
+                ViewBag.Users = await _context.Users
+                    .OrderBy(u => u.FirstName).ThenBy(u =>u.LastName)
+                    .Select(u => new { u.Id, u.FirstName, u.LastName })
+                    .ToListAsync();
+            }
 
             return View(schedules);
         }
+
+        //public async Task<IActionResult> Index()
+        //{
+        //    var user = await _userManager.GetUserAsync(User);
+        //    if (user == null)
+        //        return RedirectToAction("Login", "Account");
+
+        //    var schedules = await _context.ChurchScheduleAssignments
+        //        .Include(a => a.ChurchSchedule)
+        //        .Include(a => a.ChurchRole)
+        //        .Where(a => a.UserId == user.Id)
+        //        .OrderBy(a => a.ChurchSchedule.ServiceDate)
+        //        .ToListAsync();
+
+        //    return View(schedules);
+        //}
 
         // 🙋‍♂️ کاربر اعلام کند که در یک برنامه غایب است
         [HttpPost]
@@ -71,6 +112,17 @@ namespace URC.Controllers
 
             if (assignment.ChurchSchedule.IsConfirmed)
                 return Json(new { success = false, message = "This schedule is confirmed and cannot be modified." });
+
+            // دسترسی کاربر فعلی
+            var currentUser = await _userManager.GetUserAsync(User);
+            var isAdmin = await _userManager.IsInRoleAsync(currentUser, "Admin");
+            var isLeader = await _userManager.IsInRoleAsync(currentUser, "GroupLeader");
+
+            // فقط ادمین و لیدر می‌تونن برای بقیه بزنن
+            if (!isAdmin && !isLeader && assignment.UserId != currentUser.Id)
+            {
+                return Json(new { success = false, message = "Access denied. You can only update your own attendance." });
+            }
 
             assignment.Status = isPresent ? AttendanceStatus.Accepted : AttendanceStatus.Absent;
             _context.Update(assignment);

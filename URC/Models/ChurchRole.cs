@@ -23,6 +23,12 @@ namespace URC.Models
 
         [Display(Name = "Required Women")]
         public int RequiredWomen { get; set; } = 0;
+        // ✅ جدید
+        [Display(Name = "Use Weight in Assignment")]
+        public bool UseWeight { get; set; } = false;
+        [Display(Name = "Non Repeatable Role")]
+        public bool IsNonRepeatable { get; set; } = false;
+
 
         [Display(Name = "Active")]
         public bool IsActive { get; set; } = true;

@@ -47,6 +47,7 @@ namespace URC.Areas.Admin.Controllers
                 RecentLogs = await _context.ReminderLogs.OrderByDescending(l => l.CreatedAt).Take(10).ToListAsync(),
                 RoleNames = _context.ChurchRoles.Select(r => r.NameEn).ToList(),
                 RoleCounts = _context.ChurchRoles.Select(r => _context.UserRoles.Count(ur => ur.RoleId == r.Id)).ToList(),
+                
                 Weeks = await _context.ChurchSchedules
                             .OrderByDescending(s => s.ServiceDate)
                             .Take(4)
@@ -66,6 +67,7 @@ namespace URC.Areas.Admin.Controllers
                             .Take(4)
                             .Select(g => g.Count())
                             .ToListAsync()
+                // = await _context.ReminderLogs.OrderByDescending(l =>l).Take(10).ToListAsync(),
             };
 
             return View(model);
