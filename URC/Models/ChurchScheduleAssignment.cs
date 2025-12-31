@@ -19,6 +19,9 @@ namespace URC.Models
         public int ChurchRoleId { get; set; }
         public ChurchRole ChurchRole { get; set; }
 
+        public string ConfirmationToken { get; set; }
+        public DateTime? ConfirmationDate { get; set; }
+
         // جدید
         public AttendanceStatus Status { get; set; } = AttendanceStatus.Pending;
     }

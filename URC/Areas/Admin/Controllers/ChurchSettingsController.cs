@@ -87,14 +87,7 @@ namespace URC.Areas.Admin.Controllers
         }
 
 
-        //public async Task<IActionResult> Index()
-        //{
-        //    var list = await _context.ChurchSettings
-        //        .Include(c => c.Church)
-        //        .OrderByDescending(c => c.CreatedDate)
-        //        .ToListAsync();
-        //    return View(list);
-        //}
+       
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -168,72 +161,6 @@ namespace URC.Areas.Admin.Controllers
 
 
 
-//using Microsoft.AspNetCore.Authorization;
-//using Microsoft.AspNetCore.Mvc;
-//using Microsoft.EntityFrameworkCore;
-//using URC.Data;
-//using URC.Models;
-
-//namespace URC.Areas.Admin.Controllers
-//{
-//    [Area("Admin")]
-//    [Authorize(Roles = "Admin,GroupLeader")]
-//    public class ChurchSettingsController : Controller
-//    {
-//        private readonly ApplicationDbContext _context;
-
-//        public ChurchSettingsController(ApplicationDbContext context)
-//        {
-//            _context = context;
-//        }
-
-//        // لیست تنظیمات
-//        public async Task<IActionResult> Index()
-//        {
-//            var settings = await _context.ChurchSettings
-//                .OrderByDescending(s => s.EffectiveDate)
-//                .ToListAsync();
-//            return View(settings);
-//        }
-
-//        // فرم ایجاد
-//        public IActionResult Create() => View();
-
-//        [HttpPost]
-//        [ValidateAntiForgeryToken]
-//        public async Task<IActionResult> Create(ChurchSettings setting)
-//        {
-//            if (!ModelState.IsValid)
-//                return View(setting);
-
-//            _context.Add(setting);
-//            await _context.SaveChangesAsync();
-//            return RedirectToAction(nameof(Index));
-//        }
-
-//        // ویرایش
-//        public async Task<IActionResult> Edit(int id)
-//        {
-//            var setting = await _context.ChurchSettings.FindAsync(id);
-//            if (setting == null) return NotFound();
-//            return View(setting);
-//        }
-
-//        [HttpPost]
-//        [ValidateAntiForgeryToken]
-//        public async Task<IActionResult> Edit(int id, ChurchSettings setting)
-//        {
-//            if (id != setting.Id) return NotFound();
-
-//            if (!ModelState.IsValid)
-//                return View(setting);
-
-//            _context.Update(setting);
-//            await _context.SaveChangesAsync();
-//            return RedirectToAction(nameof(Index));
-//        }
-//    }
-//}
 
 
 

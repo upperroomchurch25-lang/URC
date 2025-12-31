@@ -32,6 +32,7 @@ namespace URC.Controllers
         public IActionResult Create() => View();
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(UserAvailability userAvailabilitie)
         {
             var user = await _userManager.GetUserAsync(User);

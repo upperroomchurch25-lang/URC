@@ -60,7 +60,7 @@ namespace URC.Areas.Admin.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
 
-        [HttpPost]
+     
         public async Task<IActionResult> Create(News news, IFormFile mainImageFile, List<IFormFile> galleryFiles)
         {
             if (ModelState.IsValid)
@@ -109,30 +109,7 @@ namespace URC.Areas.Admin.Controllers
             return View(news);
         }
 
-        //public async Task<IActionResult> Create([Bind("Id,Title,TitleFa,Content,ContentFa,ImagePath,PublishDate")] News news, IFormFile imageFile)
-        //{
-        //    if (ModelState.IsValid)
-        //    {
-        //        if (imageFile != null && imageFile.Length > 0)
-        //        {
-        //            var folder = Path.Combine("wwwroot/images/news");
-        //            if (!Directory.Exists(folder))
-        //                Directory.CreateDirectory(folder);
-
-        //            var fileName = Guid.NewGuid() + Path.GetExtension(imageFile.FileName);
-        //            var filePath = Path.Combine(folder, fileName);
-        //            using (var stream = new FileStream(filePath, FileMode.Create))
-        //            {
-        //                await imageFile.CopyToAsync(stream);
-        //            }
-        //            news.ImagePath = "/images/news/" + fileName;
-        //        }
-        //        _context.Add(news);
-        //        await _context.SaveChangesAsync();
-        //        return RedirectToAction(nameof(Index));
-        //    }
-        //    return View(news);
-        //}
+       
         [Authorize(Roles = "Admin,GroupLeader")]
         // GET: News/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -224,73 +201,7 @@ namespace URC.Areas.Admin.Controllers
             return View(news);
         }
 
-        //    public async Task<IActionResult> Edit(
-        //int id,
-        //[Bind("Id,Title,TitleFa,Content,ContentFa,ImagePath,PublishDate")]
-        //News news,
-        //IFormFile? imageFile)
-        //    {
-        //        if (id != news.Id)
-        //            return NotFound();
-
-        //        if (ModelState.IsValid)
-        //        {
-        //            try
-        //            {
-        //                // دریافت نسخه‌ی قبلی برای مقایسه و حذف عکس قبلی در صورت نیاز
-        //                var existingNews = await _context.News.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id);
-        //                if (existingNews == null)
-        //                    return NotFound();
-
-        //                // اگر عکس جدید آپلود شده
-        //                if (imageFile != null && imageFile.Length > 0)
-        //                {
-        //                    // حذف عکس قبلی (در صورت وجود)
-        //                    if (!string.IsNullOrEmpty(existingNews.MainImagePath))
-        //                    {
-        //                        var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNews.MainImagePath.TrimStart('/'));
-        //                        if (System.IO.File.Exists(oldPath))
-        //                            System.IO.File.Delete(oldPath);
-        //                    }
-
-        //                    // ذخیره عکس جدید
-        //                    var folder = Path.Combine("wwwroot", "images", "news");
-        //                    if (!Directory.Exists(folder))
-        //                        Directory.CreateDirectory(folder);
-
-        //                    var fileName = Guid.NewGuid() + Path.GetExtension(imageFile.FileName);
-        //                    var filePath = Path.Combine(folder, fileName);
-        //                    using (var stream = new FileStream(filePath, FileMode.Create))
-        //                    {
-        //                        await imageFile.CopyToAsync(stream);
-        //                    }
-
-        //                    news.MainImagePath = "/images/news/" + fileName;
-        //                }
-        //                else
-        //                {
-        //                    // اگر عکس جدیدی انتخاب نشده، عکس قبلی حفظ شود
-        //                    news.MainImagePath = existingNews.MainImagePath;
-        //                }
-
-        //                // ذخیره تغییرات
-        //                _context.Update(news);
-        //                await _context.SaveChangesAsync();
-
-        //                TempData["Success"] = "News updated successfully.";
-        //                return RedirectToAction(nameof(Index));
-        //            }
-        //            catch (DbUpdateConcurrencyException)
-        //            {
-        //                if (!NewsExists(news.Id))
-        //                    return NotFound();
-        //                else
-        //                    throw;
-        //            }
-        //        }
-
-        //        return View(news);
-        //    }
+       
 
         [Authorize(Roles = "Admin,GroupLeader")]
         // GET: News/Delete/5
@@ -314,23 +225,7 @@ namespace URC.Areas.Admin.Controllers
         // POST: News/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        //public async Task<IActionResult> DeleteConfirmed(int id)
-        //{
-        //    var news = await _context.News.FindAsync(id);
-        //    if (news != null)
-        //    {
-        //        if (!string.IsNullOrEmpty(news.MainImagePath))
-        //        {
-        //            var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", news.MainImagePath.TrimStart('/'));
-        //            if (System.IO.File.Exists(oldPath))
-        //                System.IO.File.Delete(oldPath);
-        //        }
-        //        _context.News.Remove(news);
-        //    }
-
-        //    await _context.SaveChangesAsync();
-        //    return RedirectToAction(nameof(Index));
-        //}
+       
 
         public async Task<IActionResult> DeleteConfirmed(int id)
         {

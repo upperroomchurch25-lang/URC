@@ -28,15 +28,7 @@ namespace URC.Controllers
             return View(await _context.Events.ToListAsync());
         }
 
-        // GET: Events/Details/5
-        //public async Task<IActionResult> Details(int id)
-        //{
-        //    var ev = await _context.Events.FindAsync(id);
-        //    if (ev == null)
-        //        return NotFound();
-
-        //    return View(ev);
-        //}
+        
 
         public async Task<IActionResult> Details(int? id)
         {

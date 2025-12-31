@@ -14,7 +14,7 @@
         //<img src="@Model.MainImagePath" class="img-fluid rounded mb-4 shadow-sm zoomable" alt="Main Image" />
     }
 
-    <p>@Html.Raw(Model.Content)</p>
+    <p>@Html.Encode(Model.Content)</p>
 
     @if (Model.GalleryImages != null && Model.GalleryImages.Any())
     {

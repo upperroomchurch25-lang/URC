@@ -39,19 +39,7 @@ namespace URC.Controllers
             return View(news);
         }
 
-        //public async Task<IActionResult> Details(int? id)
-        //{
-        //    var news = await _context.News.FindAsync(id);
-        //    if (news == null)
-        //        return NotFound();
-
-        //    // زبان فعلی کاربر (fa یا en)
-        //    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        //    ViewBag.Lang = culture;
-
-        //    return View(news);
-        //}
-
+      
         // GET: PublicNews/Create
         public IActionResult Create()
         {

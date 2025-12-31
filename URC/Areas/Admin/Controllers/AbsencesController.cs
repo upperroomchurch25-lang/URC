@@ -64,45 +64,4 @@ namespace URC.Areas.Admin.Controllers
 }
 
 
-//using Microsoft.AspNetCore.Authorization;
-//using Microsoft.AspNetCore.Identity;
-//using Microsoft.AspNetCore.Mvc;
-//using Microsoft.EntityFrameworkCore;
-//using URC.Data;
-//using URC.Models;
-
-//namespace URC.Areas.Admin.Controllers
-//{
-//    [Area("Admin")]
-//   // [Authorize(Roles = "Admin")]
-//    [Authorize]
-
-//    public class AbsencesController : Controller
-//    {
-//        private readonly ApplicationDbContext _context;
-//        private readonly UserManager<ApplicationUser> _userManager;
-
-//        public AbsencesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
-//        {
-//            _context = context;
-//            _userManager = userManager;
-//        }
-
-//        public IActionResult Create() => View();
-//        [Area("Admin")]
-//        [HttpPost]
-//        public async Task<IActionResult> Create(Absence model)
-//        {
-//            var user = await _userManager.GetUserAsync(User);
-//            if (user == null) return Unauthorized();
-
-//            model.UserId = user.Id;
-//            _context.Absences.Add(model);
-//            await _context.SaveChangesAsync();
-
-//            return RedirectToAction("MySchedule", "MySchedule", new { area = "Admin" });
-//        }
-//    }
-
-//}
 

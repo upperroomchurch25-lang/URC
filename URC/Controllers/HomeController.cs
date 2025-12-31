@@ -20,10 +20,6 @@ namespace URC.Controllers
             _emailSender = emailSender;
         }
 
-        //public IActionResult Index()
-        //{
-        //    return View();
-        //}
 
         public IActionResult Privacy()
         {
@@ -33,10 +29,7 @@ namespace URC.Controllers
         {
             return View();
         }
-        //public IActionResult Contact()
-        //{
-        //    return View();
-        //}
+       
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
@@ -72,6 +65,7 @@ namespace URC.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Contact(ContactMessage model)
         {
             if (ModelState.IsValid)

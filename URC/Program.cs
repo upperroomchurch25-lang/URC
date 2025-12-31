@@ -124,6 +124,12 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapControllerRoute(
+    name: "confirm-attendance",
+     
+    pattern: "ConfirmAttendance/{token?}",
+    defaults: new { controller = "ConfirmAttendance", action = "Index" });
+
 app.MapAreaControllerRoute(
     name: "Admin",
     areaName: "Admin",

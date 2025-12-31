@@ -63,21 +63,7 @@ namespace URC.Controllers
             return View(schedules);
         }
 
-        //public async Task<IActionResult> Index()
-        //{
-        //    var user = await _userManager.GetUserAsync(User);
-        //    if (user == null)
-        //        return RedirectToAction("Login", "Account");
-
-        //    var schedules = await _context.ChurchScheduleAssignments
-        //        .Include(a => a.ChurchSchedule)
-        //        .Include(a => a.ChurchRole)
-        //        .Where(a => a.UserId == user.Id)
-        //        .OrderBy(a => a.ChurchSchedule.ServiceDate)
-        //        .ToListAsync();
-
-        //    return View(schedules);
-        //}
+        
 
         // 🙋‍♂️ کاربر اعلام کند که در یک برنامه غایب است
         [HttpPost]

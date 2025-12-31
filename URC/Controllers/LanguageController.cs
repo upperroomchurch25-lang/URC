@@ -6,6 +6,7 @@ namespace URC.Controllers
     public class LanguageController : Controller
     {
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult SetLanguage(string culture, string returnUrl)
         {
             Response.Cookies.Append(

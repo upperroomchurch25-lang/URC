@@ -5,6 +5,52 @@
     var users = ViewBag.Users as List<URC.Models.ApplicationUser>;
 }
 
+<style>
+    /* فاصله بهتر برای موبایل */
+    @@media (max-width: 576px) {
+
+        h4 {
+            font-size: 1.1rem;
+        }
+
+        .accordion-button {
+            font-size: 0.95rem;
+            padding: 0.75rem;
+        }
+
+        .list-group-item {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 8px;
+        }
+
+        .list-group-item .d-flex {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .user-select,
+        .add-user {
+            width: 100% !important;
+        }
+
+        .update-user,
+        .remove-assignment,
+        .add-btn {
+            padding: 6px 10px;
+        }
+
+        .btn-lg {
+            width: 100%;
+        }
+
+        .remove-role {
+            margin-top: 10px;
+        }
+    }
+</style>
+
+
 <div class="container my-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <h4 class="fw-bold text-primary mb-0">

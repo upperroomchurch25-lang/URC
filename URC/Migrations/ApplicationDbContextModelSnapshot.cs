@@ -391,6 +391,13 @@ namespace URC.Migrations
                     b.Property<int>("ChurchScheduleId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ConfirmationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ConfirmationToken")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
